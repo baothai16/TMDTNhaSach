@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lược đồ phiếu nhập do nhà cung cấp gửi; hệ thống kiểm tra trước khi ghi vào CSDL -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:element name="PhieuNhap">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="NhaCungCap">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="TenNCC" type="xs:string"/>
+              <xs:element name="SDT">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="0\d{9}"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="MaNCC" type="xs:string" use="required"/>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="DongNhap" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="MaSP">
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:pattern value="SP\d{3}"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="SoLuong" type="xs:positiveInteger"/>
+              <xs:element name="DonGiaNhap">
+                <xs:simpleType>
+                  <xs:restriction base="xs:decimal">
+                    <xs:minExclusive value="0"/>
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="MaPN" type="xs:string" use="required"/>
+      <xs:attribute name="NgayNhap" type="xs:date" use="required"/>
+    </xs:complexType>
+    <!-- Một mã sản phẩm chỉ xuất hiện một lần trong phiếu -->
+    <xs:unique name="UQ_SanPhamTrongPhieu">
+      <xs:selector xpath="DongNhap"/>
+      <xs:field xpath="MaSP"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>

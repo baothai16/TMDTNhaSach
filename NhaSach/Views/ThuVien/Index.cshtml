@@ -1,0 +1,54 @@
+@model List<LibraryItem>
+@{
+    ViewData["Title"] = "Thư viện e-book";
+}
+<div class="account-grid">
+    <partial name="_AccountNav" />
+    <div>
+        <h1 class="h4 mb-3">Thư viện e-book</h1>
+        @if (Model.Count == 0)
+        {
+            <partial name="_Empty" model='new EmptyVm("library", "Bạn chưa có e-book nào. E-book xuất hiện ở đây ngay sau khi thanh toán thành công.", "/SanPham?loai=EBook", "Xem e-book")' />
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>E-book</th><th>Định dạng</th><th>Đang đọc</th><th>Lượt tải</th><th>Trạng thái</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="cell-main">@b.TenSP</div>
+                                    <div class="cell-sub">@b.TacGia · nhận ngày @b.NgayCap.D() · đơn @b.MaDH</div>
+                                </td>
+                                <td>@b.DinhDang</td>
+                                <td>@(b.TrangDocCuoi > 0 ? $"Trang {b.TrangDocCuoi}" : "Chưa đọc")</td>
+                                <td>@(b.ChoPhepTai ? $"{b.SoLanTai}/{b.SoThietBiToiDa}" : "Chỉ đọc online")</td>
+                                <td><partial name="_Status" model='(b.TrangThai, b.TrangThai == "ConHieuLuc" ? "Còn hiệu lực" : "Bị thu hồi")' /></td>
+                                <td class="actions">
+                                    @if (b.TrangThai == "ConHieuLuc")
+                                    {
+                                        <a class="btn btn-sm btn-primary" href="/ThuVien/Doc/@b.MaSP"><icon name="book-open" /> Đọc</a>
+                                        @if (b.CanDownload)
+                                        {
+                                            <form method="post" action="/ThuVien/Tai/@b.MaSP" class="d-inline"
+                                                  data-confirm="Mỗi lần tải dùng 1 lượt (còn @(b.SoThietBiToiDa - b.SoLanTai) lượt). Tiếp tục?">
+                                                @Html.AntiForgeryToken()
+                                                <button class="btn btn-sm btn-outline-secondary"><icon name="download" /> Tải về</button>
+                                            </form>
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="small text-muted mt-2">Bản tải về là trang HTML sinh từ nội dung XML của e-book bằng XSLT (dữ liệu minh họa).</p>
+        }
+    </div>
+</div>

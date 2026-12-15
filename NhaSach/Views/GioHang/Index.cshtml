@@ -1,0 +1,83 @@
+@model Cart
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+<h1 class="h4 mb-3">Giỏ hàng</h1>
+@if (Model.Lines.Count == 0)
+{
+    <partial name="_Empty" model='new EmptyVm("shopping-bag", "Giỏ hàng đang trống.", "/SanPham", "Tiếp tục mua sắm")' />
+}
+else
+{
+    <div class="checkout-grid">
+        <div class="panel">
+            <div class="panel__body">
+                @foreach (var l in Model.Lines)
+                {
+                    <div class="order-line">
+                        <a href="/SanPham/ChiTiet/@l.MaSP" tabindex="-1" aria-hidden="true">
+                            <partial name="_Cover" model='new CoverVm(l.TenSP, l.MaDM, l.HinhAnh, l.LoaiSP, "sm")' />
+                        </a>
+                        <div>
+                            <a class="cell-main" href="/SanPham/ChiTiet/@l.MaSP">@l.TenSP</a>
+                            <div class="cell-sub">
+                                @Labels.Loai(l.LoaiSP) · @l.GiaHienTai.Vnd()
+                                @if (l.DonGia != l.GiaHienTai)
+                                {
+                                    <span>(giá lúc thêm: @l.DonGia.Vnd())</span>
+                                }
+                            </div>
+                            @if (l.Problem != null)
+                            {
+                                <div class="small stock-out">@l.Problem</div>
+                            }
+                            <div class="d-flex gap-2 mt-2 align-items-center">
+                                @if (!l.IsEBook)
+                                {
+                                    <form method="post" action="/GioHang/CapNhat" class="d-flex gap-1 align-items-center">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="maCTGH" value="@l.MaCTGH" />
+                                        <label class="visually-hidden" for="sl-@l.MaCTGH">Số lượng @l.TenSP</label>
+                                        <input id="sl-@l.MaCTGH" class="form-control form-control-sm qty-input" type="number" name="soLuong" min="1" value="@l.SoLuong" />
+                                        <button class="btn btn-sm btn-outline-secondary">Cập nhật</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="small text-muted">E-book · 1 bản</span>
+                                }
+                                <form method="post" action="/GioHang/Xoa">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="maCTGH" value="@l.MaCTGH" />
+                                    <button class="btn-icon danger" title="Xóa khỏi giỏ"><icon name="trash-2" label="Xóa @l.TenSP" /></button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="price">@l.ThanhTien.Vnd()</div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <aside class="panel">
+            <div class="panel__body">
+                <div class="summary-row"><span>Tạm tính (@Model.Count sản phẩm)</span><span class="num">@Model.TamTinh.Vnd()</span></div>
+                <div class="summary-row"><span>Phí giao hàng</span><span class="num">@NhaSach.Services.OrderService.Shipping(Model).Vnd()</span></div>
+                <p class="small text-muted">Miễn phí giao hàng cho đơn từ @NhaSach.Services.OrderService.FreeShipFrom.Vnd(). Mã giảm giá nhập ở bước đặt hàng.</p>
+                @if (!Model.CanCheckout)
+                {
+                    <p class="small stock-out">Có sản phẩm không đặt được, hãy điều chỉnh trước khi đặt hàng.</p>
+                }
+                else if (!User.IsCustomer())
+                {
+                    <a class="btn btn-primary w-100 justify-content-center" href="/TaiKhoan/DangNhap?returnUrl=/DatHang">Đăng nhập để đặt hàng</a>
+                    <p class="small text-muted mt-2 mb-0">Giỏ hàng tạm được giữ lại và gộp vào tài khoản sau khi đăng nhập.</p>
+                }
+                else
+                {
+                    <a class="btn btn-primary w-100 justify-content-center" href="/DatHang">Đặt hàng</a>
+                }
+            </div>
+        </aside>
+    </div>
+}

@@ -1,0 +1,171 @@
+@model Product
+@{
+    var isNew = string.IsNullOrEmpty(Model.MaSP);
+    ViewData["Title"] = (isNew ? "Thêm " : "Sửa ") + Labels.Loai(Model.LoaiSP).ToLower() + (isNew ? "" : " " + Model.MaSP);
+    var cats = (List<Category>)ViewData["Cats"]!;
+    var isBook = Model.LoaiSP != "VatPham";
+}
+<partial name="_Errors" model='ViewData["Errors"] as List<string> ?? new()' />
+<form method="post" action="/Admin/SanPham/Luu" enctype="multipart/form-data" class="panel" style="max-width:900px">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="moi" value="@isNew.ToString().ToLower()" />
+    <input type="hidden" name="MaSP" value="@Model.MaSP" />
+    <input type="hidden" name="LoaiSP" value="@Model.LoaiSP" />
+    <div class="panel__body">
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label" for="TenSP">Tên sản phẩm <span class="req">*</span></label>
+                <input id="TenSP" name="TenSP" class="form-control" value="@Model.TenSP" required maxlength="250" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="MaDM">Danh mục <span class="req">*</span></label>
+                <select id="MaDM" name="MaDM" class="form-select" required>
+                    <option value="">Chọn danh mục</option>
+                    @foreach (var c in cats)
+                    {
+                        <option value="@c.MaDM" selected="@(Model.MaDM == c.MaDM)">@(c.MaDMCha != null ? "— " : "")@c.TenDM</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label" for="GiaBan">Giá bán (₫) <span class="req">*</span></label>
+                <input id="GiaBan" name="GiaBan" type="number" min="0" step="500" class="form-control" value="@Model.GiaBan.ToString("0")" required />
+            </div>
+            @if (Model.LoaiSP != "EBook")
+            {
+                <div class="col-md-4">
+                    <label class="form-label" for="SoLuongTon">Tồn kho</label>
+                    @if (isNew)
+                    {
+                        <input id="SoLuongTon" name="SoLuongTon" type="number" min="0" class="form-control" value="@Model.SoLuongTon" />
+                        <div class="form-hint">Sau này tồn kho tăng qua phiếu nhập, giảm khi bán.</div>
+                    }
+                    else
+                    {
+                        <input id="SoLuongTon" class="form-control" value="@Model.SoLuongTon" disabled />
+                        <div class="form-hint">Thay đổi bằng phiếu nhập.</div>
+                    }
+                </div>
+            }
+            <div class="col-md-4">
+                <label class="form-label" for="TrangThai">Trạng thái</label>
+                <select id="TrangThai" name="TrangThai" class="form-select">
+                    <option value="DangBan" selected="@(Model.TrangThai == "DangBan")">Đang bán</option>
+                    <option value="NgungBan" selected="@(Model.TrangThai == "NgungBan")">Ngừng bán</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="MoTa">Mô tả</label>
+                <textarea id="MoTa" name="MoTa" class="form-control" rows="2" maxlength="1000">@Model.MoTa</textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="anh">Ảnh (jpg, png, webp ≤ 2 MB)</label>
+                <input id="anh" name="anh" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" data-preview="preview" />
+            </div>
+            <div class="col-md-6">
+                <img id="preview" src="@Model.HinhAnh" alt="Ảnh hiện tại" class="@(string.IsNullOrEmpty(Model.HinhAnh) ? "d-none" : "")" style="max-height:96px;border-radius:4px" />
+            </div>
+        </div>
+
+        @if (isBook)
+        {
+            <fieldset class="type-fields row g-3">
+                <legend class="h6">Thông tin xuất bản</legend>
+                <div class="col-md-6">
+                    <label class="form-label" for="TacGia">Tác giả <span class="req">*</span></label>
+                    <input id="TacGia" name="TacGia" class="form-control" value="@Model.TacGia" required maxlength="150" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="DichGia">Dịch giả</label>
+                    <input id="DichGia" name="DichGia" class="form-control" value="@Model.DichGia" maxlength="150" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="NhaXuatBan">Nhà xuất bản <span class="req">*</span></label>
+                    <input id="NhaXuatBan" name="NhaXuatBan" class="form-control" value="@Model.NhaXuatBan" required maxlength="150" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="NamXuatBan">Năm XB <span class="req">*</span></label>
+                    <input id="NamXuatBan" name="NamXuatBan" type="number" min="1900" max="2100" class="form-control" value="@Model.NamXuatBan" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="SoTrang">Số trang <span class="req">*</span></label>
+                    <input id="SoTrang" name="SoTrang" type="number" min="1" class="form-control" value="@Model.SoTrang" required />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="ISBN">ISBN <span class="req">*</span></label>
+                    <input id="ISBN" name="ISBN" class="form-control" value="@Model.ISBN" required maxlength="20" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="NgonNgu">Ngôn ngữ <span class="req">*</span></label>
+                    <input id="NgonNgu" name="NgonNgu" class="form-control" value="@Model.NgonNgu" required maxlength="30" />
+                </div>
+                @if (Model.LoaiSP == "SachIn")
+                {
+                    <div class="col-md-4">
+                        <label class="form-label" for="LoaiBia">Loại bìa <span class="req">*</span></label>
+                        <select id="LoaiBia" name="LoaiBia" class="form-select">
+                            <option value="BiaMem" selected="@(Model.LoaiBia == "BiaMem")">Bìa mềm</option>
+                            <option value="BiaCung" selected="@(Model.LoaiBia == "BiaCung")">Bìa cứng</option>
+                        </select>
+                    </div>
+                }
+            </fieldset>
+        }
+        @if (Model.LoaiSP == "EBook")
+        {
+            <fieldset class="type-fields row g-3">
+                <legend class="h6">Thông tin e-book</legend>
+                <div class="col-md-3">
+                    <label class="form-label" for="DinhDang">Định dạng</label>
+                    <select id="DinhDang" name="DinhDang" class="form-select">
+                        <option selected="@(Model.DinhDang == "EPUB")">EPUB</option>
+                        <option selected="@(Model.DinhDang == "PDF")">PDF</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="DungLuongMB">Dung lượng (MB) <span class="req">*</span></label>
+                    <input id="DungLuongMB" name="DungLuongMB" type="number" min="0.1" step="any" class="form-control" value="@Model.DungLuongMB?.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="SoTrangDocThu">Số trang đọc thử</label>
+                    <input id="SoTrangDocThu" name="SoTrangDocThu" type="number" min="0" class="form-control" value="@Model.SoTrangDocThu" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="SoThietBiToiDa">Số thiết bị / lượt tải</label>
+                    <input id="SoThietBiToiDa" name="SoThietBiToiDa" type="number" min="1" class="form-control" value="@Model.SoThietBiToiDa" required />
+                </div>
+                <div class="col-12">
+                    <input type="hidden" name="ChoPhepTai" value="false" />
+                    <label><input type="checkbox" name="ChoPhepTai" value="true" checked="@Model.ChoPhepTai" /> Cho phép tải về (bỏ chọn: chỉ đọc online)</label>
+                    <div class="form-hint">Nội dung e-book đặt tại Data/EBooks/@(isNew ? "SPxxx" : Model.MaSP).xml (các thẻ &lt;Trang So="1"&gt;&lt;DoanVan&gt;…).</div>
+                </div>
+            </fieldset>
+        }
+        @if (Model.LoaiSP == "VatPham")
+        {
+            <fieldset class="type-fields row g-3">
+                <legend class="h6">Thông tin vật phẩm</legend>
+                <div class="col-md-6">
+                    <label class="form-label" for="ThuongHieu">Thương hiệu <span class="req">*</span></label>
+                    <input id="ThuongHieu" name="ThuongHieu" class="form-control" value="@Model.ThuongHieu" required maxlength="100" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="ChatLieu">Chất liệu <span class="req">*</span></label>
+                    <input id="ChatLieu" name="ChatLieu" class="form-control" value="@Model.ChatLieu" required maxlength="100" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="KichThuoc">Kích thước <span class="req">*</span></label>
+                    <input id="KichThuoc" name="KichThuoc" class="form-control" value="@Model.KichThuoc" required maxlength="50" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="XuatXu">Xuất xứ <span class="req">*</span></label>
+                    <input id="XuatXu" name="XuatXu" class="form-control" value="@Model.XuatXu" required maxlength="50" />
+                </div>
+            </fieldset>
+        }
+    </div>
+    <div class="panel__foot d-flex gap-2">
+        <button class="btn btn-primary"><icon name="save" /> Lưu</button>
+        <a class="btn btn-outline-secondary" href="/Admin/SanPham">Hủy</a>
+    </div>
+</form>

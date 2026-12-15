@@ -1,0 +1,9 @@
+@model EmptyVm
+<div class="empty">
+    <icon name="@Model.Icon" size="32" />
+    <p>@Model.Message</p>
+    @if (Model.ActionUrl != null)
+    {
+        <a class="btn btn-sm btn-outline-secondary" href="@Model.ActionUrl">@Model.ActionText</a>
+    }
+</div>

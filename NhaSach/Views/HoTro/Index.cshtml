@@ -1,0 +1,57 @@
+@model List<ChatMessage>
+@{
+    ViewData["Title"] = "Hỗ trợ";
+    var suggestions = new[] { "Có sách Nguyễn Nhật Ánh không?", "Tra cứu đơn hàng", "Mã giảm giá đang có", "Phí giao hàng", "Đổi trả thế nào?", "Gặp nhân viên" };
+}
+<div style="max-width:760px" class="mx-auto">
+    <h1 class="h4 mb-1">Hỗ trợ khách hàng</h1>
+    <p class="text-muted">Chatbot trả lời tự động theo từ khóa (tìm sách, tra cứu đơn, khuyến mãi, giao hàng, đổi trả). Gõ “gặp nhân viên” để chuyển câu hỏi cho nhân viên.</p>
+
+    <div class="chat" aria-live="polite">
+        @if (Model.Count == 0)
+        {
+            <div class="msg bot"><span class="who">Chatbot</span>Xin chào! Bạn cần tìm sách gì hoặc muốn hỏi về đơn hàng?</div>
+        }
+        @foreach (var m in Model)
+        {
+            <div class="msg me"><span class="who">Bạn · @m.ThoiGian.Dt()</span>@m.NoiDungHoi</div>
+            @if (m.ChoNhanVien)
+            {
+                <div class="msg wait"><span class="who">Hệ thống</span>Câu hỏi đã được chuyển cho nhân viên. Câu trả lời sẽ hiện ở đây khi nhân viên phản hồi.</div>
+            }
+            else
+            {
+                <div class="msg bot"><span class="who">@(m.MaNV != null ? "Nhân viên " + m.TenNV : "Chatbot")</span>@m.NoiDungTraLoi</div>
+            }
+        }
+    </div>
+
+    <form method="post" action="/HoTro/Gui" class="d-flex gap-2 mt-3">
+        @Html.AntiForgeryToken()
+        <label class="visually-hidden" for="cauHoi">Câu hỏi</label>
+        <input id="cauHoi" name="cauHoi" class="form-control" maxlength="1000" required placeholder="Nhập câu hỏi…" autocomplete="off" />
+        <button class="btn btn-primary"><icon name="send" /> Gửi</button>
+    </form>
+    <div class="chat-suggest mt-2">
+        @foreach (var s in suggestions)
+        {
+            <form method="post" action="/HoTro/Gui">
+                @Html.AntiForgeryToken()
+                <button class="filter-chip" name="cauHoi" value="@s">@s</button>
+            </form>
+        }
+    </div>
+    @if (!User.IsCustomer())
+    {
+        <p class="small text-muted mt-3">Đăng nhập để tra cứu đơn hàng và lưu lịch sử hỗ trợ vào tài khoản.</p>
+    }
+</div>
+
+@section Scripts
+{
+    <script>
+        // Cuộn khung chat xuống tin nhắn mới nhất
+        var chat = document.querySelector(".chat");
+        chat.scrollTop = chat.scrollHeight;
+    </script>
+}

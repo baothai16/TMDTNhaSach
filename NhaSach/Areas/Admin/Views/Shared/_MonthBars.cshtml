@@ -1,0 +1,21 @@
+@model List<NhaSach.Services.MonthRevenue>
+@{
+    var max = Model.Count > 0 ? Math.Max(1, Model.Max(m => m.Revenue)) : 1;
+}
+@* Biểu đồ thanh ngang đơn giản: doanh thu theo tháng (đơn hoàn thành) *@
+<table class="data-table compact" aria-label="Doanh thu theo tháng">
+    <tbody>
+        @foreach (var m in Model)
+        {
+            var w = (int)(m.Revenue / max * 100);
+            <tr>
+                <td style="width:72px">@m.Label</td>
+                <td>
+                    <div style="background:var(--c-primary);height:10px;border-radius:2px;width:@(Math.Max(w, m.Revenue > 0 ? 2 : 0))%"></div>
+                </td>
+                <td class="num" style="width:120px">@m.Revenue.Vnd()</td>
+                <td class="num text-muted" style="width:64px">@m.Orders đơn</td>
+            </tr>
+        }
+    </tbody>
+</table>

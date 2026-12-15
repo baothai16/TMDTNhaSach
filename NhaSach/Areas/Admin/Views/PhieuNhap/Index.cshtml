@@ -1,0 +1,35 @@
+@model List<Receipt>
+@{
+    ViewData["Title"] = "Phiếu nhập";
+}
+<div class="toolbar">
+    <span class="result-count">@Model.Count phiếu</span>
+    <span class="spacer"></span>
+    <a class="btn btn-sm btn-outline-secondary" href="/Admin/PhieuNhap/NhapXml"><icon name="upload" /> Nhập từ file XML</a>
+    <a class="btn btn-sm btn-primary" href="/Admin/PhieuNhap/Them"><icon name="plus" /> Lập phiếu nhập</a>
+</div>
+@if (Model.Count == 0)
+{
+    <partial name="_Empty" model='new EmptyVm("file-up", "Chưa có phiếu nhập.")' />
+}
+else
+{
+    <div class="table-wrap panel">
+        <table class="data-table">
+            <thead><tr><th>Mã phiếu</th><th>Ngày nhập</th><th>Nhà cung cấp</th><th>Nhân viên</th><th>Nguồn</th><th class="num">Tổng tiền</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td><a class="code" href="/Admin/PhieuNhap/ChiTiet/@r.MaPN">@r.MaPN</a></td>
+                        <td>@r.NgayNhap.Dt()</td>
+                        <td>@r.TenNCC</td>
+                        <td>@r.TenNV</td>
+                        <td><span class="tag">@(r.NguonNhap == "FileXML" ? "File XML" : "Thủ công")</span></td>
+                        <td class="num">@r.TongTien.Vnd()</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

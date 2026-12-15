@@ -1,0 +1,46 @@
+@model Product
+@{
+    var p = Model;
+    var url = "/SanPham/ChiTiet/" + p.MaSP;
+}
+<article class="product">
+    <a class="product__cover" href="@url" tabindex="-1" aria-hidden="true">
+        <partial name="_Cover" model="CoverVm.Of(p)" />
+    </a>
+    <a class="product__title" href="@url" title="@p.TenSP">@p.TenSP</a>
+    <div class="product__meta">
+        @if (p.IsEBook)
+        {
+            <span class="badge-type ebook">E-book</span>
+        }
+        @p.Sub
+    </div>
+    @if (p.SoDG > 0)
+    {
+        <div class="small"><partial name="_Stars" model="p.SaoTB" /> <span class="text-muted">(@p.SoDG)</span></div>
+    }
+    <div class="product__foot">
+        <div>
+            <div class="price">@p.GiaBan.Vnd()</div>
+            @if (!p.InStock)
+            {
+                <div class="small stock-out">Hết hàng</div>
+            }
+            else if (!p.IsEBook && p.SoLuongTon < 10)
+            {
+                <div class="small stock-low">Còn @p.SoLuongTon</div>
+            }
+        </div>
+        @if (p.InStock)
+        {
+            <form method="post" action="/GioHang/Them">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maSP" value="@p.MaSP" />
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                <button class="btn btn-sm btn-outline-secondary" aria-label="Thêm @p.TenSP vào giỏ">
+                    <icon name="plus" /> Thêm
+                </button>
+            </form>
+        }
+    </div>
+</article>

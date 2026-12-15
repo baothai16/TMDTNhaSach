@@ -1,0 +1,27 @@
+@model Receipt
+@{
+    ViewData["Title"] = "Phiếu nhập " + Model.MaPN;
+}
+<p><a href="/Admin/PhieuNhap"><icon name="arrow-left" /> Danh sách phiếu nhập</a></p>
+<section class="panel" style="max-width:900px">
+    <div class="panel__body">
+        <dl class="props">
+            <dt>Nhà cung cấp</dt><dd>@Model.TenNCC (@Model.MaNCC)</dd>
+            <dt>Ngày nhập</dt><dd>@Model.NgayNhap.Dt()</dd>
+            <dt>Nhân viên lập</dt><dd>@Model.TenNV</dd>
+            <dt>Nguồn</dt><dd>@(Model.NguonNhap == "FileXML" ? "Nhập từ file XML (thủ tục sp_NhapPhieuTuXML)" : "Lập thủ công")</dd>
+        </dl>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Mã SP</th><th>Sản phẩm</th><th class="num">Số lượng</th><th class="num">Đơn giá nhập</th><th class="num">Thành tiền</th></tr></thead>
+            <tbody>
+                @foreach (var l in Model.Lines)
+                {
+                    <tr><td class="code">@l.MaSP</td><td>@l.TenSP</td><td class="num">@l.SoLuong</td><td class="num">@l.DonGiaNhap.Vnd()</td><td class="num">@l.ThanhTien.Vnd()</td></tr>
+                }
+            </tbody>
+            <tfoot><tr><td colspan="4"><strong>Tổng cộng</strong></td><td class="num"><strong>@Model.TongTien.Vnd()</strong></td></tr></tfoot>
+        </table>
+    </div>
+</section>

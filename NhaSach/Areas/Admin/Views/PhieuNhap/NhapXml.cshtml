@@ -1,0 +1,56 @@
+@{
+    ViewData["Title"] = "Nhập phiếu từ file XML";
+    ViewData["Intro"] = "Nhà cung cấp gửi phiếu nhập dạng XML. Hệ thống kiểm tra file theo <code>PhieuNhap.xsd</code>, đối chiếu nhà cung cấp và sản phẩm với CSDL, rồi gọi thủ tục <code>sp_NhapPhieuTuXML</code> để ghi phiếu và cộng tồn kho.";
+    var errors = ViewData["Errors"] as List<string>;
+}
+<div class="row g-4">
+    <div class="col-xl-5">
+        <form method="post" action="/Admin/PhieuNhap/NhapXml" enctype="multipart/form-data" class="panel">
+            @Html.AntiForgeryToken()
+            <div class="panel__head"><h2>Chọn file</h2></div>
+            <div class="panel__body">
+                <label class="form-label" for="file">File XML phiếu nhập</label>
+                <input id="file" name="file" type="file" accept=".xml" class="form-control" />
+                <button class="btn btn-primary mt-3"><icon name="upload" /> Kiểm tra và nhập</button>
+            </div>
+            <div class="panel__foot">
+                <p class="small text-muted mb-2">Hoặc thử với file mẫu trong <code>Data/Samples</code>:</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-outline-secondary" name="mau" value="PhieuNhap_PN010.xml">PhieuNhap_PN010.xml (hợp lệ)</button>
+                    <button class="btn btn-sm btn-outline-secondary" name="mau" value="PhieuNhap_Loi.xml">PhieuNhap_Loi.xml (có lỗi)</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="col-xl-7">
+        @if (errors != null)
+        {
+            <section class="panel">
+                <div class="panel__head"><h2>Kết quả kiểm tra: @ViewData["File"]</h2></div>
+                <div class="panel__body">
+                    <div class="alert alert-danger"><icon name="triangle-alert" /><div>Không nhập file vì có @errors.Count lỗi:<ul class="mb-0 ps-3">@foreach (var e in errors) { <li>@e</li> }</ul></div></div>
+                    <pre class="xml-view">@NhaSach.Services.XmlService.Highlight((string)ViewData["Xml"]!)</pre>
+                </div>
+            </section>
+        }
+        else
+        {
+            <section class="panel">
+                <div class="panel__head"><h2>Cấu trúc file yêu cầu</h2></div>
+                <div class="panel__body">
+<pre class="xml-view">@NhaSach.Services.XmlService.Highlight(@"<PhieuNhap MaPN=""PN010"" NgayNhap=""2026-12-12"">
+  <NhaCungCap MaNCC=""NCC01"">
+    <TenNCC>Công ty Phát hành sách Minh An</TenNCC>
+    <SDT>0236000001</SDT>
+  </NhaCungCap>
+  <DongNhap>
+    <MaSP>SP002</MaSP>
+    <SoLuong>40</SoLuong>
+    <DonGiaNhap>60000</DonGiaNhap>
+  </DongNhap>
+</PhieuNhap>")</pre>
+                </div>
+            </section>
+        }
+    </div>
+</div>

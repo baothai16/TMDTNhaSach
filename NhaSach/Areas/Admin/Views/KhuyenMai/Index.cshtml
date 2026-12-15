@@ -1,0 +1,38 @@
+@model List<Promotion>
+@{
+    ViewData["Title"] = "Khuyến mãi";
+    var now = DateTime.Now;
+}
+<div class="toolbar">
+    <span class="result-count">@Model.Count chương trình</span>
+    <span class="spacer"></span>
+    <a class="btn btn-sm btn-primary" href="/Admin/KhuyenMai/Them"><icon name="plus" /> Thêm voucher</a>
+</div>
+<div class="table-wrap panel">
+    <table class="data-table">
+        <thead><tr><th>Mã code</th><th>Chương trình</th><th class="num">Giảm</th><th class="num">Tối đa</th><th>Hiệu lực</th><th class="num">Còn lượt</th><th class="num">Đã dùng</th><th>Trạng thái</th><th class="actions"></th></tr></thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                var status = p.Active(now) ? ("HoatDong", "Đang áp dụng") : now < p.NgayBatDau ? ("Cho", "Chưa bắt đầu") : ("BiKhoa", p.SoLuongCon <= 0 ? "Hết lượt" : "Hết hạn");
+                <tr>
+                    <td class="code">@p.MaCode</td>
+                    <td>@p.TenCT</td>
+                    <td class="num">@p.PhanTramGiam.ToString("0.##")%</td>
+                    <td class="num">@(p.GiamToiDa?.Vnd() ?? "–")</td>
+                    <td>@p.NgayBatDau.D() – @p.NgayKetThuc.D()</td>
+                    <td class="num">@p.SoLuongCon</td>
+                    <td class="num">@p.SoLanDung</td>
+                    <td><partial name="_Status" model="status" /></td>
+                    <td class="actions">
+                        <a class="btn-icon" href="/Admin/KhuyenMai/Sua/@p.MaKM"><icon name="pencil" label="Sửa @p.MaCode" /></a>
+                        <form method="post" action="/Admin/KhuyenMai/Xoa/@p.MaKM" class="d-inline" data-confirm="Xóa voucher @p.MaCode?">
+                            @Html.AntiForgeryToken()
+                            <button class="btn-icon danger"><icon name="trash-2" label="Xóa @p.MaCode" /></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

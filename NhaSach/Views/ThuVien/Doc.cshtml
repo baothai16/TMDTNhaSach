@@ -1,0 +1,65 @@
+@model ReaderVm
+@{
+    var p = Model.Product;
+    ViewData["Title"] = (Model.Trial ? "Đọc thử – " : "") + p.TenSP;
+    var baseUrl = Model.Trial ? $"/SanPham/DocThu/{p.MaSP}" : $"/ThuVien/Doc/{p.MaSP}";
+    var pct = Model.Total == 0 ? 0 : Model.Page * 100 / Model.Total;
+}
+<div class="reader">
+    <nav class="breadcrumb-line" aria-label="Đường dẫn">
+        @if (Model.Trial)
+        {
+            <a href="/SanPham/ChiTiet/@p.MaSP">@p.TenSP</a> <span>/ Đọc thử</span>
+        }
+        else
+        {
+            <a href="/ThuVien">Thư viện</a> <span>/ @p.TenSP</span>
+        }
+    </nav>
+    <h1 class="h4 mb-1">@p.TenSP</h1>
+    <p class="text-muted">@p.TacGia</p>
+
+    @if (Model.Total == 0)
+    {
+        <partial name="_Empty" model='new EmptyVm("book-open", "E-book chưa có nội dung để đọc.")' />
+    }
+    else
+    {
+        <div class="reader__progress" role="progressbar" aria-valuenow="@pct" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ đọc">
+            <span style="width:@pct%"></span>
+        </div>
+        <div class="reader__bar">
+            <span class="small text-muted">Trang @Model.Page / @Model.Total@(Model.Trial ? " (bản đọc thử)" : "")</span>
+            @if (!Model.Trial)
+            {
+                <span class="small text-muted">Đã lưu vị trí đọc</span>
+            }
+        </div>
+
+        <article class="reader__page" aria-label="Trang @Model.Page">
+            @foreach (var para in Model.Pages[Model.Page - 1])
+            {
+                <p>@para</p>
+            }
+        </article>
+
+        <div class="reader__bar">
+            @if (Model.Page > 1)
+            {
+                <a class="btn btn-outline-secondary" href="@baseUrl?trang=@(Model.Page - 1)"><icon name="chevron-left" /> Trang trước</a>
+            }
+            else
+            {
+                <span></span>
+            }
+            @if (Model.Page < Model.Total)
+            {
+                <a class="btn btn-primary" href="@baseUrl?trang=@(Model.Page + 1)">Trang sau <icon name="chevron-right" /></a>
+            }
+            else if (Model.Trial)
+            {
+                <a class="btn btn-primary" href="/SanPham/ChiTiet/@p.MaSP">Hết phần đọc thử – Mua e-book</a>
+            }
+        </div>
+    }
+</div>

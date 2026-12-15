@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PhieuNhap MaPN="PN011" NgayNhap="2026-12-13">
+  <NhaCungCap MaNCC="NCC02">
+    <TenNCC>Xưởng vật phẩm Sao Mai</TenNCC>
+    <SDT>0905123456</SDT>
+  </NhaCungCap>
+  <DongNhap>
+    <MaSP>SP007</MaSP>
+    <SoLuong>0</SoLuong>
+    <DonGiaNhap>18000</DonGiaNhap>
+  </DongNhap>
+  <DongNhap>
+    <MaSP>SP07</MaSP>
+    <SoLuong>30</SoLuong>
+    <DonGiaNhap>40000</DonGiaNhap>
+  </DongNhap>
+</PhieuNhap>

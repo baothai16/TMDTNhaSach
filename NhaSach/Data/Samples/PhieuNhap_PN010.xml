@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PhieuNhap MaPN="PN010" NgayNhap="2026-12-12">
+  <NhaCungCap MaNCC="NCC01">
+    <TenNCC>Công ty Phát hành sách Minh An</TenNCC>
+    <SDT>0236000001</SDT>
+  </NhaCungCap>
+  <DongNhap>
+    <MaSP>SP002</MaSP>
+    <SoLuong>40</SoLuong>
+    <DonGiaNhap>60000</DonGiaNhap>
+  </DongNhap>
+  <DongNhap>
+    <MaSP>SP004</MaSP>
+    <SoLuong>50</SoLuong>
+    <DonGiaNhap>21000</DonGiaNhap>
+  </DongNhap>
+</PhieuNhap>

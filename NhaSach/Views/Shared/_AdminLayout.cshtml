@@ -1,0 +1,109 @@
+@{
+    var isAdmin = User.IsInRole(Roles.Admin);
+    // (nhóm, tiêu đề, icon Lucide, url, chỉ quản trị viên)
+    var menu = new (string Group, string Text, string Icon, string Url, bool AdminOnly)[]
+    {
+        ("Tổng quan", "Bảng điều khiển", "layout-dashboard", "/Admin", false),
+        ("Bán hàng", "Đơn hàng", "receipt", "/Admin/DonHang", false),
+        ("Bán hàng", "Đổi / trả hàng", "rotate-ccw", "/Admin/DoiTra", false),
+        ("Bán hàng", "Chat hỗ trợ", "message-circle", "/Admin/HoTro", false),
+        ("Bán hàng", "Đánh giá", "star", "/Admin/DanhGia", false),
+        ("Sản phẩm", "Sản phẩm", "book", "/Admin/SanPham", false),
+        ("Sản phẩm", "Danh mục", "layers", "/Admin/DanhMuc", false),
+        ("Kho", "Phiếu nhập", "file-up", "/Admin/PhieuNhap", false),
+        ("Kho", "Tồn kho", "warehouse", "/Admin/TonKho", false),
+        ("Kho", "Nhà cung cấp", "building-2", "/Admin/NhaCungCap", false),
+        ("XML", "CSDL → XML", "database", "/Admin/Xml", false),
+        ("XML", "Hiển thị XSLT", "file-code", "/Admin/Xml/Html", false),
+        ("XML", "Truy vấn XPath", "search", "/Admin/Xml/XPath", false),
+        ("XML", "Kiểm tra XSD", "file-check", "/Admin/Xml/KiemTra", false),
+        ("XML", "Sửa XML → CSDL", "pencil", "/Admin/Xml/BienTap", false),
+        ("XML", "Đơn hàng → XML", "download", "/Admin/Xml/DonHang", false),
+        ("Quản trị", "Khuyến mãi", "ticket", "/Admin/KhuyenMai", true),
+        ("Quản trị", "Tài khoản", "user-cog", "/Admin/TaiKhoan", true),
+        ("Quản trị", "Thống kê", "chart-column", "/Admin/ThongKe", true),
+    };
+    var path = (Context.Request.Path.Value ?? "").TrimEnd('/');
+    var activeUrl = menu.Select(m => m.Url)
+        .Where(u => path.Equals(u, StringComparison.OrdinalIgnoreCase) || path.StartsWith(u + "/", StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(u => u.Length).FirstOrDefault();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <partial name="_Head" />
+    <title>@ViewData["Title"] – Quản lý nhà sách</title>
+</head>
+<body>
+<a class="visually-hidden-focusable" href="#main">Bỏ qua tới nội dung</a>
+<div class="admin">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="/Admin"><icon name="library" size="20" /> Trang Mới</a>
+        <nav aria-label="Menu quản lý">
+            @foreach (var g in menu.Where(m => isAdmin || !m.AdminOnly).GroupBy(m => m.Group))
+            {
+                <p class="nav-group">@g.Key</p>
+                <ul class="nav-list">
+                    @foreach (var m in g)
+                    {
+                        <li>
+                            <a class="nav-item" href="@m.Url" aria-current="@(m.Url == activeUrl ? "page" : null)">
+                                <icon name="@m.Icon" />
+                                <span>@m.Text</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </nav>
+    </aside>
+
+    <div class="admin__main">
+        <header class="topbar">
+            <button class="btn btn-sm btn-outline-secondary d-lg-none" data-toggle-sidebar aria-controls="sidebar" aria-expanded="false">
+                <icon name="menu" label="Mở menu" />
+            </button>
+            <h1>@ViewData["Title"]</h1>
+            <div class="right">
+                <a class="btn btn-sm btn-outline-secondary d-none d-md-inline-flex" href="/" target="_blank" rel="noopener">
+                    <icon name="store" /> Cửa hàng
+                </a>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <icon name="circle-user" />
+                        <span class="d-none d-sm-inline">@User.Name()</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <span class="dropdown-item-text small text-muted">
+                                @User.Identity?.Name · @Roles.Label(isAdmin ? Roles.Admin : Roles.Staff) · @User.NvId()
+                            </span>
+                        </li>
+                        <li><a class="dropdown-item" href="/TaiKhoan/DoiMatKhau">Đổi mật khẩu</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li>
+                            <form method="post" action="/TaiKhoan/DangXuat">
+                                @Html.AntiForgeryToken()
+                                <button class="dropdown-item">Đăng xuất</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main id="main" class="admin__content">
+            @if (ViewData["Intro"] is string intro)
+            {
+                <p class="page-intro">@Html.Raw(intro)</p>
+            }
+            <partial name="_Alerts" />
+            @RenderBody()
+        </main>
+    </div>
+</div>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

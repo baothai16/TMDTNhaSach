@@ -1,0 +1,12 @@
+@{
+    var path = Context.Request.Path.Value ?? "";
+    string? Cur(string url) => path.StartsWith(url, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}
+<nav class="account-nav" aria-label="Tài khoản">
+    <a href="/DonHang" aria-current="@Cur("/DonHang")"><icon name="receipt" /> Đơn hàng</a>
+    <a href="/ThuVien" aria-current="@Cur("/ThuVien")"><icon name="library" /> Thư viện e-book</a>
+    <a href="/YeuThich" aria-current="@Cur("/YeuThich")"><icon name="heart" /> Yêu thích</a>
+    <a href="/HoTro" aria-current="@Cur("/HoTro")"><icon name="message-circle" /> Hỗ trợ</a>
+    <a href="/TaiKhoan/HoSo" aria-current="@Cur("/TaiKhoan/HoSo")"><icon name="user" /> Hồ sơ</a>
+    <a href="/TaiKhoan/DoiMatKhau" aria-current="@Cur("/TaiKhoan/DoiMatKhau")"><icon name="key" /> Đổi mật khẩu</a>
+</nav>

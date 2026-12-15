@@ -1,0 +1,69 @@
+@model CatalogVm
+@{
+    ViewData["Title"] = Model.Heading;
+    var roots = Model.Categories.Where(c => c.MaDMCha == null).ToList();
+    // Danh mục cấp 1 đang chọn (hoặc cha của danh mục con đang chọn) để hiện các mục con
+    var sel = Model.Categories.FirstOrDefault(c => c.MaDM == Model.Dm);
+    var root = sel?.MaDMCha ?? sel?.MaDM;
+    var children = Model.Categories.Where(c => c.MaDMCha != null && c.MaDMCha == root).ToList();
+    var sorts = new[] { ("", "Mới nhất"), ("gia-tang", "Giá tăng dần"), ("gia-giam", "Giá giảm dần"), ("ten", "Tên A–Z") };
+}
+<div class="catalog-head">
+    <h1>@Model.Heading</h1>
+    <p>@Model.Products.Count sản phẩm</p>
+</div>
+
+<nav class="filter-row" aria-label="Lọc theo loại">
+    <a class="filter-chip" href="@Model.Url(loai: null, dm: null)" aria-current="@(Model.Loai == null && Model.Dm == null ? "true" : null)">Tất cả</a>
+    @foreach (var (code, label) in new[] { ("SachIn", "Sách in & truyện tranh"), ("EBook", "E-book"), ("VatPham", "Vật phẩm") })
+    {
+        <a class="filter-chip" href="@Model.Url(loai: code, dm: null)" aria-current="@(Model.Loai == code ? "true" : null)">@label</a>
+    }
+</nav>
+<nav class="filter-row" aria-label="Lọc theo danh mục">
+    @foreach (var c in roots)
+    {
+        <a class="filter-chip" href="@Model.Url(loai: null, dm: c.MaDM)" aria-current="@(root == c.MaDM ? "true" : null)">@c.TenDM</a>
+    }
+</nav>
+@if (children.Count > 0)
+{
+    <nav class="filter-row" aria-label="Danh mục con">
+        @foreach (var c in children)
+        {
+            <a class="filter-chip" href="@Model.Url(loai: null, dm: c.MaDM)" aria-current="@(Model.Dm == c.MaDM ? "true" : null)">@c.TenDM</a>
+        }
+    </nav>
+}
+
+<div class="toolbar">
+    <span class="result-count">@Model.Products.Count kết quả</span>
+    <span class="spacer"></span>
+    <form method="get" action="/SanPham" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="q" value="@Model.Q" />
+        <input type="hidden" name="loai" value="@Model.Loai" />
+        <input type="hidden" name="dm" value="@Model.Dm" />
+        <label class="form-label mb-0" for="sort">Sắp xếp</label>
+        <select id="sort" name="sort" class="form-select form-select-sm" onchange="this.form.submit()">
+            @foreach (var (v, t) in sorts)
+            {
+                <option value="@v" selected="@((Model.Sort ?? "") == v)">@t</option>
+            }
+        </select>
+        <noscript><button class="btn btn-sm btn-outline-secondary">Áp dụng</button></noscript>
+    </form>
+</div>
+
+@if (Model.Products.Count == 0)
+{
+    <partial name="_Empty" model='new EmptyVm("search-x", "Không có sản phẩm phù hợp. Thử từ khóa khác hoặc bỏ bớt bộ lọc.", "/SanPham", "Xem tất cả sản phẩm")' />
+}
+else
+{
+    <div class="product-grid">
+        @foreach (var p in Model.Products)
+        {
+            <partial name="_ProductCard" model="p" />
+        }
+    </div>
+}

@@ -1,0 +1,91 @@
+@model CheckoutVm
+@{
+    ViewData["Title"] = "Đặt hàng";
+    var c = Model.Cart;
+}
+<h1 class="h4 mb-3">Đặt hàng</h1>
+<partial name="_Errors" model="Model.Errors" />
+
+<form method="post" action="/DatHang">
+    @Html.AntiForgeryToken()
+    <div class="checkout-grid">
+        <div class="d-flex flex-column gap-4">
+            <section class="panel">
+                <div class="panel__head"><h2>Người nhận</h2></div>
+                <div class="panel__body">
+                    <p class="mb-2">@Model.Profile?.HoTen · @Model.Profile?.SDT</p>
+                    @if (c.HasPhysical)
+                    {
+                        <label class="form-label" for="diaChi">Địa chỉ giao hàng <span class="req">*</span></label>
+                        <input id="diaChi" name="diaChi" class="form-control" value="@Model.DiaChi" required maxlength="255" />
+                    }
+                    else
+                    {
+                        <p class="small text-muted mb-0">Đơn chỉ có e-book: không cần địa chỉ giao hàng, sách vào Thư viện ngay khi thanh toán.</p>
+                    }
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel__head"><h2>Phương thức thanh toán</h2></div>
+                <div class="panel__body d-flex flex-column gap-2">
+                    <label class="pay-option @(c.HasPhysical ? "" : "disabled")">
+                        <input type="radio" name="phuongThuc" value="TienMat" checked="@(Model.PhuongThuc == "TienMat")" disabled="@(!c.HasPhysical)" />
+                        <span>
+                            <strong>Tiền mặt khi nhận hàng</strong>
+                            <span class="d-block small text-muted">
+                                @(c.HasPhysical ? "E-book trong đơn được mở khi đơn hoàn thành." : "Không áp dụng cho đơn chỉ có e-book.")
+                            </span>
+                        </span>
+                    </label>
+                    <label class="pay-option">
+                        <input type="radio" name="phuongThuc" value="ViDienTu" checked="@(Model.PhuongThuc == "ViDienTu")" />
+                        <span>
+                            <strong>Ví điện tử qua cổng thanh toán</strong>
+                            <span class="d-block small text-muted">Chuyển sang cổng thanh toán (mô phỏng) sau khi đặt.</span>
+                        </span>
+                    </label>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel__head"><h2>Sản phẩm (@c.Count)</h2><div class="actions"><a href="/GioHang">Sửa giỏ hàng</a></div></div>
+                <div class="panel__body">
+                    @foreach (var l in c.Lines)
+                    {
+                        <div class="summary-row">
+                            <span>@l.TenSP <span class="text-muted">× @l.SoLuong</span>@(l.Problem != null ? " – " + l.Problem : "")</span>
+                            <span class="num">@l.ThanhTien.Vnd()</span>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <aside class="panel">
+            <div class="panel__body">
+                <label class="form-label" for="voucher">Mã giảm giá</label>
+                <div class="d-flex gap-2 mb-1">
+                    <input id="voucher" name="voucher" class="form-control" value="@Model.Voucher" maxlength="30" style="text-transform:uppercase" />
+                    <button class="btn btn-outline-secondary text-nowrap" name="nut" value="voucher">Áp dụng</button>
+                </div>
+                @if (Model.VoucherMessage != null)
+                {
+                    <p class="small @(Model.VoucherOk ? "text-success" : "text-danger")">@Model.VoucherMessage</p>
+                }
+                <hr />
+                <div class="summary-row"><span>Tạm tính</span><span class="num">@c.TamTinh.Vnd()</span></div>
+                @if (Model.Discount > 0)
+                {
+                    <div class="summary-row"><span>Giảm giá</span><span class="num">-@Model.Discount.Vnd()</span></div>
+                }
+                <div class="summary-row"><span>Phí giao hàng</span><span class="num">@Model.Shipping.Vnd()</span></div>
+                <div class="summary-row total"><span>Tổng cộng</span><span class="num">@Model.Total.Vnd()</span></div>
+                <button class="btn btn-primary w-100 justify-content-center mt-3" name="nut" value="dathang" data-busy-text="Đang đặt hàng…"
+                        disabled="@(!c.CanCheckout)">
+                    <icon name="check" /> Đặt hàng
+                </button>
+            </div>
+        </aside>
+    </div>
+</form>

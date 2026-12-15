@@ -1,0 +1,69 @@
+@{
+    ViewData["Title"] = "Thống kê";
+    ViewData["Intro"] = "Doanh thu tính trên đơn đã hoàn thành; sản phẩm bán chạy tính trên mọi đơn chưa hủy.";
+    var months = (List<NhaSach.Services.MonthRevenue>)ViewData["Months"]!;
+    var types = (List<NhaSach.Services.TypeRevenue>)ViewData["Types"]!;
+    var top = (List<NhaSach.Services.TopProduct>)ViewData["Top"]!;
+    var low = (List<Product>)ViewData["Low"]!;
+    var total = types.Sum(t => t.Revenue);
+}
+<section class="kpis">
+    <div class="kpi">
+        <div class="kpi__label">Doanh thu 6 tháng</div>
+        <div class="kpi__value">@months.Sum(m => m.Revenue).Vnd()</div>
+        <div class="kpi__note">@months.Sum(m => m.Orders) đơn hoàn thành</div>
+    </div>
+    @foreach (var t in types.OrderByDescending(t => t.Revenue))
+    {
+        <div class="kpi">
+            <div class="kpi__label">@Labels.Loai(t.LoaiSP)</div>
+            <div class="kpi__value">@t.Revenue.Vnd()</div>
+            <div class="kpi__note">@t.Quantity sản phẩm · @(total == 0 ? 0 : (int)Math.Round(t.Revenue * 100 / total))% tiền hàng</div>
+        </div>
+    }
+</section>
+<div class="row g-4">
+    <div class="col-xl-6">
+        <section class="panel">
+            <div class="panel__head"><h2>Doanh thu theo tháng</h2></div>
+            <div class="panel__body"><partial name="_MonthBars" model="months" /></div>
+        </section>
+    </div>
+    <div class="col-xl-6">
+        <section class="panel mb-4">
+            <div class="panel__head"><h2>Bán chạy nhất</h2></div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>#</th><th>Sản phẩm</th><th>Loại</th><th class="num">Đã bán</th><th class="num">Doanh số</th></tr></thead>
+                    <tbody>
+                        @for (var i = 0; i < top.Count; i++)
+                        {
+                            <tr><td>@(i + 1)</td><td>@top[i].TenSP</td><td>@Labels.Loai(top[i].LoaiSP)</td><td class="num">@top[i].Quantity</td><td class="num">@top[i].Revenue.Vnd()</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel__head"><h2>Sắp hết hàng</h2><div class="actions"><a class="small" href="/Admin/PhieuNhap/Them">Lập phiếu nhập</a></div></div>
+            @if (low.Count == 0)
+            {
+                <partial name="_Empty" model='new EmptyVm("package", "Không có sản phẩm dưới 10.")' />
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Mã</th><th>Sản phẩm</th><th class="num">Tồn</th></tr></thead>
+                        <tbody>
+                            @foreach (var p in low)
+                            {
+                                <tr><td class="code">@p.MaSP</td><td>@p.TenSP</td><td class="num @(p.SoLuongTon == 0 ? "stock-out" : "stock-low")">@p.SoLuongTon</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+</div>

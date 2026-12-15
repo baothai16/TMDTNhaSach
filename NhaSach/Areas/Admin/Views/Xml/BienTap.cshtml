@@ -1,0 +1,60 @@
+@model List<System.Xml.Linq.XElement>
+@{
+    ViewData["Title"] = "Sửa XML → cập nhật CSDL";
+    ViewData["Intro"] = "Sửa giá, trạng thái hoặc xóa sản phẩm ngay trên file <code>NhaSach.xml</code> bằng LINQ to XML (file được kiểm tra lại với XSD trước khi lưu). Bấm “Cập nhật CSDL” để ghi giá và trạng thái trong file vào bảng <code>SanPham</code>.";
+    var at = ViewData["At"] as DateTime?;
+}
+<div class="toolbar">
+    <form method="get" class="d-flex gap-2">
+        <div class="search-field">
+            <icon name="search" />
+            <label class="visually-hidden" for="q">Tìm</label>
+            <input id="q" name="q" class="form-control" value="@ViewData["Q"]" placeholder="Tên hoặc mã sản phẩm" />
+        </div>
+        <button class="btn btn-sm btn-outline-secondary">Tìm (LINQ)</button>
+    </form>
+    <span class="spacer"></span>
+    <span class="result-count">File xuất lúc @at?.ToString("dd/MM HH:mm")</span>
+    <form method="post" action="/Admin/Xml/DongBo" data-confirm="Ghi giá và trạng thái trong file XML vào CSDL?">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-sm btn-primary"><icon name="database" /> Cập nhật CSDL</button>
+    </form>
+</div>
+<div class="table-wrap panel">
+    <table class="data-table">
+        <thead><tr><th>Mã</th><th>Tên sản phẩm</th><th>Loại</th><th style="width:150px">Giá bán</th><th style="width:150px">Trạng thái</th><th class="actions"></th></tr></thead>
+        <tbody>
+            @foreach (var sp in Model)
+            {
+                var ma = (string)sp.Attribute("MaSP")!;
+                var tt = (string?)sp.Attribute("TrangThai") ?? "DangBan";
+                <tr>
+                    <td class="code">@ma</td>
+                    <td>@sp.Element("TenSP")?.Value</td>
+                    <td>@Labels.Loai((string)sp.Attribute("LoaiSP")!)</td>
+                    <td colspan="2">
+                        <form method="post" action="/Admin/Xml/SuaXml" class="d-flex gap-2" id="f-@ma">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="maSP" value="@ma" />
+                            <label class="visually-hidden" for="g-@ma">Giá @ma</label>
+                            <input id="g-@ma" name="giaBan" type="number" min="0" step="500" class="form-control form-control-sm" value="@sp.Element("GiaBan")?.Value" style="width:130px" />
+                            <label class="visually-hidden" for="t-@ma">Trạng thái @ma</label>
+                            <select id="t-@ma" name="trangThai" class="form-select form-select-sm" style="width:130px">
+                                <option value="DangBan" selected="@(tt == "DangBan")">Đang bán</option>
+                                <option value="NgungBan" selected="@(tt == "NgungBan")">Ngừng bán</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td class="actions">
+                        <button class="btn btn-sm btn-outline-secondary" form="f-@ma"><icon name="save" /> Lưu</button>
+                        <form method="post" action="/Admin/Xml/XoaXml" class="d-inline" data-confirm="Xóa @ma khỏi file XML?">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="maSP" value="@ma" />
+                            <button class="btn-icon danger"><icon name="trash-2" label="Xóa @ma khỏi file" /></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

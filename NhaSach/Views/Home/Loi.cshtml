@@ -1,0 +1,19 @@
+@{
+    var code = ViewData["Code"] as int?;
+    ViewData["Title"] = code == 404 ? "Không tìm thấy trang" : "Có lỗi xảy ra";
+}
+<div class="empty my-5">
+    <icon name="@(code == 404 ? "search-x" : "triangle-alert")" size="32" />
+    <h1 class="h4">@ViewData["Title"]</h1>
+    <p>
+        @if (code == 404)
+        {
+            @:Trang hoặc sản phẩm bạn tìm không tồn tại hoặc đã ngừng bán.
+        }
+        else
+        {
+            @:Hệ thống gặp lỗi khi xử lý yêu cầu. Kiểm tra kết nối SQL Server rồi thử lại.
+        }
+    </p>
+    <a class="btn btn-sm btn-outline-secondary" href="/">Về trang chủ</a>
+</div>

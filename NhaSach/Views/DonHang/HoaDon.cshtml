@@ -1,0 +1,10 @@
+@model Order
+@{
+    ViewData["Title"] = "Hóa đơn " + Model.MaDH;
+}
+<div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
+    <a href="/DonHang/ChiTiet/@Model.MaDH"><icon name="arrow-left" /> Về đơn hàng</a>
+    <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><icon name="printer" /> In hóa đơn</button>
+</div>
+@* Nội dung dưới đây do HoaDon.xslt sinh ra từ XML của đơn hàng *@
+@Html.Raw(ViewData["Html"])

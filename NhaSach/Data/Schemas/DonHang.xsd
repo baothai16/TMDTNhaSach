@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lược đồ cho DonHang.xml: đơn hàng, chi tiết đơn và thanh toán -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:element name="DanhSachDonHang">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="DonHang" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <!-- Đơn chỉ có e-book thì không cần địa chỉ giao -->
+              <xs:element name="DiaChiGiao" type="xs:string" minOccurs="0"/>
+              <xs:element name="ChiTiet">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Dong" maxOccurs="unbounded">
+                      <xs:complexType>
+                        <xs:attribute name="MaSP" type="xs:string" use="required"/>
+                        <xs:attribute name="SoLuong" type="xs:positiveInteger" use="required"/>
+                        <xs:attribute name="DonGia" type="xs:decimal" use="required"/>
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="PhiVanChuyen" type="xs:decimal"/>
+              <xs:element name="ThanhToan">
+                <xs:complexType>
+                  <xs:attribute name="PhuongThuc" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="TienMat"/>
+                        <xs:enumeration value="ViDienTu"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                  <xs:attribute name="TrangThai" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="ChoThanhToan"/>
+                        <xs:enumeration value="ThanhCong"/>
+                        <xs:enumeration value="ThatBai"/>
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="MaDH" type="xs:string" use="required"/>
+            <xs:attribute name="MaKH" type="xs:string" use="required"/>
+            <xs:attribute name="NgayDat" type="xs:date" use="required"/>
+            <xs:attribute name="TrangThai" use="required">
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:enumeration value="ChoXacNhan"/>
+                  <xs:enumeration value="DangGiao"/>
+                  <xs:enumeration value="HoanThanh"/>
+                  <xs:enumeration value="DaHuy"/>
+                </xs:restriction>
+              </xs:simpleType>
+            </xs:attribute>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+    <xs:unique name="UQ_MaDH">
+      <xs:selector xpath="DonHang"/>
+      <xs:field xpath="@MaDH"/>
+    </xs:unique>
+  </xs:element>
+</xs:schema>

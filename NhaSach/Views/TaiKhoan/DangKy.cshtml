@@ -1,0 +1,49 @@
+@{
+    ViewData["Title"] = "Đăng ký";
+    var errors = ViewData["Errors"] as List<string> ?? new();
+    string F(string k) => Context.Request.HasFormContentType ? Context.Request.Form[k].ToString() : "";
+}
+<div class="login-page">
+    <div class="login-box panel" style="max-width:520px">
+        <div class="panel__head"><h2>Tạo tài khoản khách hàng</h2></div>
+        <div class="panel__body">
+            <partial name="_Errors" model="errors" />
+            <form method="post" action="/TaiKhoan/DangKy">
+                @Html.AntiForgeryToken()
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label" for="hoTen">Họ tên <span class="req">*</span></label>
+                        <input id="hoTen" name="hoTen" class="form-control" value="@F("hoTen")" required maxlength="100" autocomplete="name" />
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="u">Tên đăng nhập <span class="req">*</span></label>
+                        <input id="u" name="tenDangNhap" class="form-control" value="@F("tenDangNhap")" required pattern="[a-zA-Z0-9_.]{4,30}" autocomplete="username" />
+                        <div class="form-hint">4–30 ký tự, không dấu</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="sdt">Số điện thoại <span class="req">*</span></label>
+                        <input id="sdt" name="sdt" class="form-control" value="@F("sdt")" required pattern="0[0-9]{9}" inputmode="tel" autocomplete="tel" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="email">Email <span class="req">*</span></label>
+                        <input id="email" name="email" type="email" class="form-control" value="@F("email")" required maxlength="100" autocomplete="email" />
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="diaChi">Địa chỉ giao hàng</label>
+                        <input id="diaChi" name="diaChi" class="form-control" value="@F("diaChi")" maxlength="255" autocomplete="street-address" />
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="mk">Mật khẩu <span class="req">*</span></label>
+                        <input id="mk" name="matKhau" type="password" class="form-control" required minlength="6" autocomplete="new-password" />
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label" for="mk2">Nhập lại mật khẩu <span class="req">*</span></label>
+                        <input id="mk2" name="nhapLai" type="password" class="form-control" required minlength="6" autocomplete="new-password" />
+                    </div>
+                </div>
+                <button class="btn btn-primary w-100 justify-content-center mt-4">Đăng ký</button>
+            </form>
+            <p class="small mt-3 mb-0">Đã có tài khoản? <a href="/TaiKhoan/DangNhap">Đăng nhập</a></p>
+        </div>
+    </div>
+</div>

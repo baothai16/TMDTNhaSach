@@ -1,0 +1,43 @@
+@model List<ChatMessage>
+@{
+    ViewData["Title"] = "Chat hỗ trợ";
+    var all = (bool)ViewData["TatCa"]!;
+}
+<nav class="tabs">
+    <a href="/Admin/HoTro" aria-current="@(!all ? "page" : null)">Chờ nhân viên trả lời</a>
+    <a href="/Admin/HoTro?tatCa=true" aria-current="@(all ? "page" : null)">Toàn bộ lịch sử</a>
+</nav>
+@if (Model.Count == 0)
+{
+    <partial name="_Empty" model='new EmptyVm("message-circle", all ? "Chưa có hội thoại." : "Không có câu hỏi nào đang chờ.")' />
+}
+else
+{
+    <div class="d-flex flex-column gap-3" style="max-width:860px">
+        @foreach (var m in Model)
+        {
+            <section class="panel">
+                <div class="panel__head">
+                    <h2>@(m.HoTenKH ?? "Khách vãng lai") <span class="small text-muted fw-normal">· @m.ThoiGian.Dt() · @m.MaChat</span></h2>
+                    <div class="actions"><partial name="_Status" model='(m.ChoNhanVien ? "Cho" : "HoanThanh", Labels.Support(m.LoaiHoTro))' /></div>
+                </div>
+                <div class="panel__body">
+                    <p class="mb-2"><strong>Hỏi:</strong> @m.NoiDungHoi</p>
+                    @if (m.ChoNhanVien)
+                    {
+                        <form method="post" action="/Admin/HoTro/TraLoi/@m.MaChat">
+                            @Html.AntiForgeryToken()
+                            <label class="visually-hidden" for="tl-@m.MaChat">Trả lời</label>
+                            <textarea id="tl-@m.MaChat" name="noiDung" class="form-control" rows="2" required maxlength="2000"></textarea>
+                            <button class="btn btn-sm btn-primary mt-2"><icon name="send" /> Gửi trả lời</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="mb-0 text-muted"><strong>@(m.TenNV != null ? "NV " + m.TenNV : "Chatbot"):</strong> @m.NoiDungTraLoi</p>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+}

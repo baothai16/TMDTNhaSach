@@ -1,0 +1,34 @@
+@model List<Supplier>
+@{
+    ViewData["Title"] = "Nhà cung cấp";
+}
+<div class="toolbar">
+    <span class="result-count">@Model.Count nhà cung cấp</span>
+    <span class="spacer"></span>
+    <a class="btn btn-sm btn-primary" href="/Admin/NhaCungCap/Them"><icon name="plus" /> Thêm nhà cung cấp</a>
+</div>
+<div class="table-wrap panel">
+    <table class="data-table">
+        <thead><tr><th>Mã</th><th>Tên</th><th>Địa chỉ</th><th>Điện thoại</th><th>Email</th><th class="num">Phiếu nhập</th><th class="actions"></th></tr></thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td class="code">@s.MaNCC</td>
+                    <td class="cell-main">@s.TenNCC</td>
+                    <td>@s.DiaChi</td>
+                    <td>@s.SDT</td>
+                    <td>@s.Email</td>
+                    <td class="num">@s.SoPhieu</td>
+                    <td class="actions">
+                        <a class="btn-icon" href="/Admin/NhaCungCap/Sua/@s.MaNCC"><icon name="pencil" label="Sửa @s.TenNCC" /></a>
+                        <form method="post" action="/Admin/NhaCungCap/Xoa/@s.MaNCC" class="d-inline" data-confirm="Xóa @s.TenNCC?">
+                            @Html.AntiForgeryToken()
+                            <button class="btn-icon danger"><icon name="trash-2" label="Xóa @s.TenNCC" /></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

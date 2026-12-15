@@ -1,0 +1,40 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Tồn kho";
+    var low = (bool)ViewData["SapHet"]!;
+}
+<nav class="tabs">
+    <a href="/Admin/TonKho" aria-current="@(!low ? "page" : null)">Tất cả hàng vật lý</a>
+    <a href="/Admin/TonKho?sapHet=true" aria-current="@(low ? "page" : null)">Sắp hết (&lt; 10)</a>
+</nav>
+<div class="toolbar">
+    <span class="result-count">@Model.Count sản phẩm · tổng tồn @Model.Sum(p => p.SoLuongTon ?? 0)</span>
+    <span class="spacer"></span>
+    <a class="btn btn-sm btn-primary" href="/Admin/PhieuNhap/Them"><icon name="plus" /> Lập phiếu nhập</a>
+</div>
+@if (Model.Count == 0)
+{
+    <partial name="_Empty" model='new EmptyVm("package", "Không có sản phẩm sắp hết hàng.")' />
+}
+else
+{
+    <div class="table-wrap panel">
+        <table class="data-table">
+            <thead><tr><th>Mã</th><th>Sản phẩm</th><th>Loại</th><th>Danh mục</th><th class="num">Giá bán</th><th class="num">Tồn</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="code">@p.MaSP</td>
+                        <td>@p.TenSP</td>
+                        <td>@Labels.Loai(p.LoaiSP)</td>
+                        <td>@p.TenDM</td>
+                        <td class="num">@p.GiaBan.Vnd()</td>
+                        <td class="num @(p.SoLuongTon == 0 ? "stock-out" : p.SoLuongTon < 10 ? "stock-low" : "")">@p.SoLuongTon</td>
+                        <td><partial name="_Status" model='(p.TrangThai, p.OnSale ? "Đang bán" : "Ngừng bán")' /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

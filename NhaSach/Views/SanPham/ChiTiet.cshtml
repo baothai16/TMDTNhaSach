@@ -1,0 +1,160 @@
+@model DetailVm
+@{
+    var p = Model.Product;
+    ViewData["Title"] = p.TenSP;
+    var here = Context.Request.Path.ToString();
+}
+<nav class="breadcrumb-line" aria-label="Đường dẫn">
+    <a href="/SanPham">Sản phẩm</a> /
+    <a href="/SanPham?dm=@p.MaDM">@p.TenDM</a> /
+    <span>@p.TenSP</span>
+</nav>
+
+@if (!p.OnSale)
+{
+    <div class="alert alert-warning"><icon name="info" /><div>Sản phẩm đang ở trạng thái ngừng bán (chỉ nhân viên xem được trang này).</div></div>
+}
+
+<div class="detail">
+    <div>
+        <partial name="_Cover" model='CoverVm.Of(p, "lg")' />
+    </div>
+
+    <div>
+        <p class="mb-1"><span class="badge-type @(p.IsEBook ? "ebook" : "")">@Labels.Loai(p.LoaiSP)</span></p>
+        <h1 style="font-size:26px">@p.TenSP</h1>
+        <p class="text-muted mt-1 mb-3">
+            @p.Sub
+            @if (p.SoDG > 0)
+            {
+                <span class="ms-2"><partial name="_Stars" model="p.SaoTB" /> @p.SaoTB.ToString("0.0") (@p.SoDG đánh giá)</span>
+            }
+        </p>
+        <dl class="props mb-4">
+            <dt>Mã sản phẩm</dt><dd>@p.MaSP</dd>
+            <dt>Danh mục</dt><dd><a href="/SanPham?dm=@p.MaDM">@p.TenDM</a></dd>
+            @if (!p.IsMerch)
+            {
+                if (!string.IsNullOrEmpty(p.DichGia))
+                {
+                    <dt>Dịch giả</dt><dd>@p.DichGia</dd>
+                }
+                <dt>Nhà xuất bản</dt><dd>@p.NhaXuatBan</dd>
+                <dt>Năm xuất bản</dt><dd>@p.NamXuatBan</dd>
+                <dt>Số trang</dt><dd>@p.SoTrang</dd>
+                <dt>Ngôn ngữ</dt><dd>@p.NgonNgu</dd>
+                <dt>ISBN</dt><dd>@p.ISBN</dd>
+            }
+            @if (p.LoaiSP == "SachIn")
+            {
+                <dt>Loại bìa</dt><dd>@Labels.Bia(p.LoaiBia)</dd>
+            }
+            @if (p.IsEBook)
+            {
+                <dt>Định dạng</dt><dd>@p.DinhDang · @p.DungLuongMB?.ToString("0.0") MB</dd>
+                <dt>Đọc thử</dt><dd>@p.SoTrangDocThu trang đầu</dd>
+                <dt>Tải về</dt><dd>@(p.ChoPhepTai ? $"Được tải, tối đa {p.SoThietBiToiDa} lần" : "Chỉ đọc online")</dd>
+            }
+            @if (p.IsMerch)
+            {
+                <dt>Thương hiệu</dt><dd>@p.ThuongHieu</dd>
+                <dt>Chất liệu</dt><dd>@p.ChatLieu</dd>
+                <dt>Kích thước</dt><dd>@p.KichThuoc</dd>
+                <dt>Xuất xứ</dt><dd>@p.XuatXu</dd>
+            }
+        </dl>
+        @if (!string.IsNullOrWhiteSpace(p.MoTa))
+        {
+            <h2 class="h6">Giới thiệu</h2>
+            <p style="max-width:62ch">@p.MoTa</p>
+        }
+    </div>
+
+    <aside class="buy-box">
+        <div class="price">@p.GiaBan.Vnd()</div>
+        @if (Model.Owned)
+        {
+            <p class="small text-muted mt-1">Bạn đã sở hữu e-book này.</p>
+            <a class="btn btn-primary w-100 justify-content-center" href="/ThuVien/Doc/@p.MaSP"><icon name="book-open" /> Đọc ngay</a>
+        }
+        else if (!p.InStock)
+        {
+            <p class="stock-out mt-1 mb-0">Tạm hết hàng</p>
+        }
+        else if (p.OnSale)
+        {
+            <p class="small mt-1 mb-3 @(!p.IsEBook && p.SoLuongTon < 10 ? "stock-low" : "text-muted")">
+                @(p.IsEBook ? "Nhận ngay trong Thư viện sau khi thanh toán" : $"Còn {p.SoLuongTon} sản phẩm")
+            </p>
+            <form method="post" action="/GioHang/Them">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maSP" value="@p.MaSP" />
+                <input type="hidden" name="returnUrl" value="@here" />
+                <div class="d-flex gap-2">
+                    @if (!p.IsEBook)
+                    {
+                        <label class="visually-hidden" for="qty">Số lượng</label>
+                        <input id="qty" type="number" name="soLuong" value="1" min="1" max="@p.SoLuongTon" class="form-control qty-input" />
+                    }
+                    <button class="btn btn-primary flex-grow-1 justify-content-center"><icon name="shopping-bag" /> Thêm vào giỏ</button>
+                </div>
+            </form>
+        }
+        @if (p.IsEBook && (p.SoTrangDocThu ?? 0) > 0 && !Model.Owned)
+        {
+            <a class="btn btn-outline-secondary w-100 justify-content-center mt-2" href="/SanPham/DocThu/@p.MaSP"><icon name="eye" /> Đọc thử @p.SoTrangDocThu trang</a>
+        }
+        @if (User.IsCustomer())
+        {
+            <form method="post" action="/YeuThich/DoiTrangThai" class="mt-2">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maSP" value="@p.MaSP" />
+                <input type="hidden" name="returnUrl" value="@here" />
+                <button class="btn btn-sm btn-outline-secondary w-100 justify-content-center" aria-pressed="@(Model.Favorite ? "true" : "false")">
+                    <icon name="heart" /> @(Model.Favorite ? "Bỏ yêu thích" : "Thêm vào yêu thích")
+                </button>
+            </form>
+        }
+    </aside>
+</div>
+
+<section class="mt-5" aria-labelledby="h-reviews">
+    <div class="section-head">
+        <h2 id="h-reviews">Đánh giá (@Model.Reviews.Count)</h2>
+    </div>
+    @if (Model.Reviews.Count == 0)
+    {
+        <p class="text-muted">Chưa có đánh giá. Khách đã mua sản phẩm có thể đánh giá trong chi tiết đơn hàng.</p>
+    }
+    else
+    {
+        <div style="max-width:720px">
+            @foreach (var r in Model.Reviews)
+            {
+                <div class="review">
+                    <div><strong>@r.HoTen</strong> · <partial name="_Stars" model="(decimal)r.SoSao" /> <span class="small text-muted">@r.NgayDanhGia.D()</span></div>
+                    @if (!string.IsNullOrWhiteSpace(r.BinhLuan))
+                    {
+                        <p class="mb-0 mt-1">@r.BinhLuan</p>
+                    }
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@if (Model.Related.Count > 0)
+{
+    <section class="mt-5">
+        <div class="section-head">
+            <h2>Cùng danh mục “@p.TenDM”</h2>
+            <a href="/SanPham?dm=@p.MaDM">Xem tất cả</a>
+        </div>
+        <div class="product-grid">
+            @foreach (var r in Model.Related)
+            {
+                <partial name="_ProductCard" model="r" />
+            }
+        </div>
+    </section>
+}

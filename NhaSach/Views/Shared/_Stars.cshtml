@@ -1,0 +1,5 @@
+@model decimal
+@{
+    var full = (int)Math.Round(Model, MidpointRounding.AwayFromZero);
+}
+<span class="stars" aria-label="@Model.ToString("0.#") trên 5 sao">@(new string('★', full))<span class="off">@(new string('★', 5 - full))</span></span>

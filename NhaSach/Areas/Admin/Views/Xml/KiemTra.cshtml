@@ -1,0 +1,50 @@
+@{
+    ViewData["Title"] = "Kiểm tra XML theo XSD";
+    var errors = ViewData["Errors"] as List<string>;
+}
+<div class="row g-4">
+    <div class="col-xl-5">
+        <form method="post" action="/Admin/Xml/KiemTra" enctype="multipart/form-data" class="panel">
+            @Html.AntiForgeryToken()
+            <div class="panel__body">
+                <label class="form-label" for="luocDo">Lược đồ</label>
+                <select id="luocDo" name="luocDo" class="form-select mb-3">
+                    @foreach (var s in NhaSach.Services.XmlService.Schemas)
+                    {
+                        <option selected="@((ViewData["Schema"] as string) == s)">@s</option>
+                    }
+                </select>
+                <label class="form-label" for="file">File XML</label>
+                <input id="file" name="file" type="file" accept=".xml" class="form-control" />
+                <button class="btn btn-primary mt-3"><icon name="file-check" /> Kiểm tra</button>
+            </div>
+            <div class="panel__foot">
+                <p class="small text-muted mb-2">Thử nhanh với file có sẵn (chọn đúng lược đồ trước):</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-outline-secondary" name="mau" value="export">NhaSach.xml đã xuất</button>
+                    <button class="btn btn-sm btn-outline-secondary" name="mau" value="PhieuNhap_PN010.xml">PhieuNhap_PN010.xml</button>
+                    <button class="btn btn-sm btn-outline-secondary" name="mau" value="PhieuNhap_Loi.xml">PhieuNhap_Loi.xml</button>
+                </div>
+            </div>
+        </form>
+    </div>
+    <div class="col-xl-7">
+        @if (errors != null)
+        {
+            <section class="panel">
+                <div class="panel__head"><h2>@ViewData["File"] · @ViewData["Schema"]</h2></div>
+                <div class="panel__body">
+                    @if (errors.Count == 0)
+                    {
+                        <div class="alert alert-success"><icon name="circle-check" /><div>Hợp lệ.</div></div>
+                    }
+                    else
+                    {
+                        <partial name="_Errors" model="errors" />
+                    }
+                    <pre class="xml-view" style="max-height:60vh">@NhaSach.Services.XmlService.Highlight((string)ViewData["Xml"]!)</pre>
+                </div>
+            </section>
+        }
+    </div>
+</div>

@@ -1,0 +1,38 @@
+@{
+    ViewData["Title"] = "CSDL → XML";
+    ViewData["Intro"] = "Thủ tục <code>sp_XuatNhaSachXML</code> dùng <code>FOR XML PATH</code> để xuất danh mục và sản phẩm đang bán thành tài liệu cùng cấu trúc <code>NhaSach.xml</code>. File lưu tại <code>Data/Export/NhaSach.xml</code> và được kiểm tra bằng <code>NhaSach.xsd</code>.";
+    var xml = ViewData["Xml"] as string;
+    var errors = ViewData["Errors"] as List<string>;
+}
+<div class="toolbar">
+    <form method="post" action="/Admin/Xml/Xuat">
+        @Html.AntiForgeryToken()
+        <button class="btn btn-sm btn-primary" data-busy-text="Đang xuất…"><icon name="database" /> Xuất từ CSDL</button>
+    </form>
+    @if (xml != null)
+    {
+        <a class="btn btn-sm btn-outline-secondary" href="/Admin/Xml/TaiVe"><icon name="download" /> Tải NhaSach.xml</a>
+        <a class="btn btn-sm btn-outline-secondary" href="/Admin/Xml/Html"><icon name="file-code" /> Xem bằng XSLT</a>
+        <span class="spacer"></span>
+        <span class="result-count">Xuất lúc @(((DateTime)ViewData["At"]!).ToString("dd/MM/yyyy HH:mm:ss"))</span>
+    }
+</div>
+@if (xml == null)
+{
+    <partial name="_Empty" model='new EmptyVm("database", "Chưa có file xuất. Bấm “Xuất từ CSDL” để tạo NhaSach.xml.")' />
+}
+else
+{
+    @if (errors!.Count == 0)
+    {
+        <div class="alert alert-success"><icon name="circle-check" /><div>File hợp lệ theo <strong>NhaSach.xsd</strong>.</div></div>
+    }
+    else
+    {
+        <partial name="_Errors" model="errors" />
+    }
+    <section class="panel">
+        <div class="panel__head"><h2>Nội dung NhaSach.xml</h2></div>
+        <div class="panel__body"><pre class="xml-view" style="max-height:70vh">@NhaSach.Services.XmlService.Highlight(xml)</pre></div>
+    </section>
+}

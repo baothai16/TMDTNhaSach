@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Hiển thị XML bằng XSLT";
+    ViewData["Intro"] = "Trang dưới đây do <code>SanPham_HTML.xslt</code> sinh ra từ file <code>NhaSach.xml</code> đã xuất (xsl:key tra tên danh mục, xsl:for-each lọc theo loại, xsl:if tô dòng sắp hết hàng, format-number định dạng giá).";
+}
+<div class="toolbar">
+    <a class="btn btn-sm btn-outline-secondary" href="/Admin/Xml/HtmlRaw" target="_blank" rel="noopener"><icon name="external-link" /> Mở trang riêng</a>
+    <a class="btn btn-sm btn-outline-secondary" href="/Rss/SachMoi" target="_blank" rel="noopener"><icon name="rss" /> RSS sách mới (SachMoi_RSS.xslt)</a>
+</div>
+<iframe src="/Admin/Xml/HtmlRaw" title="Kết quả XSLT" style="width:100%;height:75vh;border:1px solid var(--c-border);border-radius:var(--r-lg);background:#fff"></iframe>

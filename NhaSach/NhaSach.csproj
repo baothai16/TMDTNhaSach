@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>NhaSach</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Thư viện kết nối SQL Server (Visual Studio tự tải về khi Build) -->
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Data\Export\**" />
+    <None Include="Database\**" />
+  </ItemGroup>
+
+</Project>

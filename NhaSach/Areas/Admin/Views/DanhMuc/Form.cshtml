@@ -1,0 +1,44 @@
+@model Category
+@inject NhaSach.Services.CatalogService Catalog
+@{
+    var isNew = string.IsNullOrEmpty(Model.MaDM);
+    ViewData["Title"] = isNew ? "Thêm danh mục" : "Sửa danh mục " + Model.MaDM;
+    var roots = Catalog.Categories().Where(c => c.MaDMCha == null && c.MaDM != Model.MaDM).ToList();
+}
+<partial name="_Errors" model='ViewData["Errors"] as List<string> ?? new()' />
+<form method="post" action="/Admin/DanhMuc/Luu" class="panel" style="max-width:640px">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="moi" value="@isNew.ToString().ToLower()" />
+    <input type="hidden" name="MaDM" value="@Model.MaDM" />
+    <div class="panel__body row g-3">
+        <div class="col-12">
+            <label class="form-label" for="TenDM">Tên danh mục <span class="req">*</span></label>
+            <input id="TenDM" name="TenDM" class="form-control" value="@Model.TenDM" required maxlength="150" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="MaDMCha">Danh mục cha</label>
+            <select id="MaDMCha" name="MaDMCha" class="form-select">
+                <option value="">(Không – danh mục cấp 1)</option>
+                @foreach (var r in roots)
+                {
+                    <option value="@r.MaDM" selected="@(Model.MaDMCha == r.MaDM)">@r.TenDM</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="TrangThai">Trạng thái</label>
+            <select id="TrangThai" name="TrangThai" class="form-select">
+                <option value="HienThi" selected="@(Model.TrangThai == "HienThi")">Hiển thị</option>
+                <option value="An" selected="@(Model.TrangThai == "An")">Ẩn</option>
+            </select>
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="MoTa">Mô tả</label>
+            <textarea id="MoTa" name="MoTa" class="form-control" rows="2" maxlength="500">@Model.MoTa</textarea>
+        </div>
+    </div>
+    <div class="panel__foot d-flex gap-2">
+        <button class="btn btn-primary"><icon name="save" /> Lưu</button>
+        <a class="btn btn-outline-secondary" href="/Admin/DanhMuc">Hủy</a>
+    </div>
+</form>

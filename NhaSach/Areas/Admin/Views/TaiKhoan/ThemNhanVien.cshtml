@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Tạo tài khoản nhân viên";
+    string F(string k) => Context.Request.HasFormContentType ? Context.Request.Form[k].ToString() : "";
+}
+<partial name="_Errors" model='ViewData["Errors"] as List<string> ?? new()' />
+<form method="post" action="/Admin/TaiKhoan/ThemNhanVien" class="panel" style="max-width:640px">
+    @Html.AntiForgeryToken()
+    <div class="panel__body row g-3">
+        <div class="col-sm-6">
+            <label class="form-label" for="hoTen">Họ tên <span class="req">*</span></label>
+            <input id="hoTen" name="hoTen" class="form-control" value="@F("hoTen")" required />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="chucVu">Chức vụ <span class="req">*</span></label>
+            <input id="chucVu" name="chucVu" class="form-control" value="@F("chucVu")" required placeholder="Bán hàng, Kho, Chăm sóc KH" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="u">Tên đăng nhập <span class="req">*</span></label>
+            <input id="u" name="tenDangNhap" class="form-control" value="@F("tenDangNhap")" required pattern="[a-zA-Z0-9_.]{4,30}" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="vaiTro">Vai trò</label>
+            <select id="vaiTro" name="vaiTro" class="form-select">
+                <option value="@Roles.Staff">Nhân viên</option>
+                <option value="@Roles.Admin" selected="@(F("vaiTro") == Roles.Admin)">Quản trị viên</option>
+            </select>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="email">Email <span class="req">*</span></label>
+            <input id="email" name="email" type="email" class="form-control" value="@F("email")" required />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="sdt">Điện thoại <span class="req">*</span></label>
+            <input id="sdt" name="sdt" class="form-control" value="@F("sdt")" required pattern="0[0-9]{9}" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="mk">Mật khẩu ban đầu <span class="req">*</span></label>
+            <input id="mk" name="matKhau" type="password" class="form-control" required minlength="6" autocomplete="new-password" />
+        </div>
+    </div>
+    <div class="panel__foot d-flex gap-2">
+        <button class="btn btn-primary"><icon name="save" /> Tạo tài khoản</button>
+        <a class="btn btn-outline-secondary" href="/Admin/TaiKhoan">Hủy</a>
+    </div>
+</form>

@@ -1,0 +1,58 @@
+@model List<ReturnRequest>
+@{
+    ViewData["Title"] = "Đổi / trả hàng";
+    ViewData["Intro"] = "Duyệt hoặc từ chối yêu cầu; khi hoàn tất yêu cầu <strong>trả hàng</strong>, hàng vật lý được nhập lại kho và tiền hàng hoàn vào ví của khách.";
+    var cur = ViewData["TrangThai"] as string ?? "";
+}
+<nav class="tabs">
+    @foreach (var (code, label) in new[] { ("", "Tất cả"), ("ChoXuLy", "Chờ xử lý"), ("DaDuyet", "Đã duyệt"), ("HoanTat", "Hoàn tất"), ("TuChoi", "Từ chối") })
+    {
+        <a href="/Admin/DoiTra@(code == "" ? "" : "?trangThai=" + code)" aria-current="@(cur == code ? "page" : null)">@label</a>
+    }
+</nav>
+@if (Model.Count == 0)
+{
+    <partial name="_Empty" model='new EmptyVm("rotate-ccw", "Không có yêu cầu đổi/trả.")' />
+}
+else
+{
+    <div class="table-wrap panel">
+        <table class="data-table">
+            <thead><tr><th>Mã</th><th>Đơn</th><th>Khách hàng</th><th>Loại</th><th>Lý do</th><th>Ngày gửi</th><th>Trạng thái</th><th class="actions"></th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="code">@r.MaYC</td>
+                        <td><a class="code" href="/Admin/DonHang/ChiTiet/@r.MaDH">@r.MaDH</a></td>
+                        <td>@r.HoTenKH</td>
+                        <td>@Labels.Return(r.LoaiYeuCau)</td>
+                        <td style="max-width:320px">@r.LyDo</td>
+                        <td>@r.NgayTao.Dt()</td>
+                        <td>
+                            <partial name="_Status" model="(r.TrangThai, Labels.Return(r.TrangThai))" />
+                            @if (r.TenNV != null)
+                            {
+                                <div class="cell-sub">@r.TenNV</div>
+                            }
+                        </td>
+                        <td class="actions">
+                            <form method="post" action="/Admin/DoiTra/XuLy/@r.MaYC" class="d-flex gap-1 justify-content-end">
+                                @Html.AntiForgeryToken()
+                                @if (r.TrangThai == "ChoXuLy")
+                                {
+                                    <button class="btn btn-sm btn-primary" name="thaoTac" value="duyet">Duyệt</button>
+                                    <button class="btn btn-sm btn-outline-danger" name="thaoTac" value="tuchoi">Từ chối</button>
+                                }
+                                else if (r.TrangThai == "DaDuyet")
+                                {
+                                    <button class="btn btn-sm btn-primary" name="thaoTac" value="hoantat">Hoàn tất</button>
+                                }
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

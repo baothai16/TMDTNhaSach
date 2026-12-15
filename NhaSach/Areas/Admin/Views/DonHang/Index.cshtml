@@ -1,0 +1,56 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Đơn hàng";
+    var all = (List<Order>)ViewData["All"]!;
+    var cur = ViewData["TrangThai"] as string ?? "";
+    var tabs = new[] { ("", "Tất cả"), ("ChoXacNhan", "Chờ xác nhận"), ("DangGiao", "Đang giao"), ("HoanThanh", "Hoàn thành"), ("DaHuy", "Đã hủy") };
+}
+<nav class="tabs" aria-label="Lọc theo trạng thái">
+    @foreach (var (code, label) in tabs)
+    {
+        <a href="/Admin/DonHang@(code == "" ? "" : "?trangThai=" + code)" aria-current="@(cur == code ? "page" : null)">
+            @label <span class="count">@(code == "" ? all.Count : all.Count(o => o.TrangThai == code))</span>
+        </a>
+    }
+</nav>
+<form class="toolbar" method="get">
+    <input type="hidden" name="trangThai" value="@cur" />
+    <div class="search-field">
+        <icon name="search" />
+        <label class="visually-hidden" for="q">Tìm đơn</label>
+        <input id="q" name="q" class="form-control" value="@ViewData["Q"]" placeholder="Mã đơn, tên khách, SĐT" />
+    </div>
+    <button class="btn btn-sm btn-outline-secondary">Tìm</button>
+    <span class="spacer"></span>
+    <span class="result-count">@Model.Count đơn</span>
+</form>
+@if (Model.Count == 0)
+{
+    <partial name="_Empty" model='new EmptyVm("receipt", "Không có đơn hàng phù hợp.")' />
+}
+else
+{
+    <div class="table-wrap panel">
+        <table class="data-table">
+            <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Khách hàng</th><th class="num">SL</th><th class="num">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th>NV xử lý</th></tr></thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td><a class="code" href="/Admin/DonHang/ChiTiet/@o.MaDH">@o.MaDH</a></td>
+                        <td>@o.NgayDat.Dt()</td>
+                        <td><div class="cell-main">@o.HoTenKH</div><div class="cell-sub">@o.SDT</div></td>
+                        <td class="num">@o.SoMatHang</td>
+                        <td class="num">@o.TongTien.Vnd()</td>
+                        <td>
+                            <div>@Labels.Pay(o.Payment?.TrangThai ?? "")</div>
+                            <div class="cell-sub">@(o.Payment?.PhuongThuc == "ViDienTu" ? "Ví điện tử" : "Tiền mặt")</div>
+                        </td>
+                        <td><partial name="_Status" model="(o.TrangThai, Labels.Order(o.TrangThai))" /></td>
+                        <td>@(o.TenNV ?? "–")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

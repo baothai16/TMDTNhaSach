@@ -1,0 +1,83 @@
+@model Receipt
+@{
+    ViewData["Title"] = "Lập phiếu nhập";
+    var suppliers = (List<Supplier>)ViewData["Suppliers"]!;
+    var products = (List<Product>)ViewData["Products"]!;
+    var lines = Model.Lines.Count > 0 ? Model.Lines : new List<ReceiptLine> { new() };
+}
+<partial name="_Errors" model='ViewData["Errors"] as List<string> ?? new()' />
+<form method="post" action="/Admin/PhieuNhap/Them" class="panel" style="max-width:900px">
+    @Html.AntiForgeryToken()
+    <div class="panel__body">
+        <label class="form-label" for="maNCC">Nhà cung cấp <span class="req">*</span></label>
+        <select id="maNCC" name="maNCC" class="form-select mb-4" style="max-width:420px" required>
+            <option value="">Chọn nhà cung cấp</option>
+            @foreach (var s in suppliers)
+            {
+                <option value="@s.MaNCC" selected="@(Model.MaNCC == s.MaNCC)">@s.TenNCC</option>
+            }
+        </select>
+
+        <table class="data-table" id="lines">
+            <thead><tr><th>Sản phẩm (sách in, vật phẩm)</th><th style="width:120px">Số lượng</th><th style="width:160px">Đơn giá nhập</th><th class="actions"></th></tr></thead>
+            <tbody>
+                @for (var i = 0; i < lines.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            <select name="dong[@i].MaSP" class="form-select form-select-sm" aria-label="Sản phẩm dòng @(i + 1)">
+                                <option value="">Chọn sản phẩm</option>
+                                @foreach (var p in products)
+                                {
+                                    <option value="@p.MaSP" selected="@(lines[i].MaSP == p.MaSP)">@p.MaSP – @p.TenSP (tồn @p.SoLuongTon)</option>
+                                }
+                            </select>
+                        </td>
+                        <td><input name="dong[@i].SoLuong" type="number" min="1" class="form-control form-control-sm" value="@(lines[i].SoLuong > 0 ? lines[i].SoLuong : "")" aria-label="Số lượng dòng @(i + 1)" /></td>
+                        <td><input name="dong[@i].DonGiaNhap" type="number" min="1" step="any" class="form-control form-control-sm" value="@(lines[i].DonGiaNhap > 0 ? lines[i].DonGiaNhap.ToString("0") : "")" aria-label="Đơn giá dòng @(i + 1)" /></td>
+                        <td class="actions"><button type="button" class="btn-icon danger" data-remove-row><icon name="x" label="Bỏ dòng" /></button></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="addRow"><icon name="plus" /> Thêm dòng</button>
+    </div>
+    <div class="panel__foot d-flex gap-2">
+        <button class="btn btn-primary"><icon name="save" /> Lưu phiếu và cộng tồn kho</button>
+        <a class="btn btn-outline-secondary" href="/Admin/PhieuNhap">Hủy</a>
+    </div>
+</form>
+
+@section Scripts
+{
+    <script>
+        // Thêm/bớt dòng hàng: sao chép dòng đầu, đánh lại chỉ số dong[i] để ASP.NET đọc được danh sách
+        var body = document.querySelector("#lines tbody");
+        function renumber()
+        {
+            body.querySelectorAll("tr").forEach(function (tr, i)
+            {
+                tr.querySelectorAll("[name]").forEach(function (el)
+                {
+                    el.name = el.name.replace(/dong\[\d+\]/, "dong[" + i + "]");
+                });
+            });
+        }
+        document.getElementById("addRow").addEventListener("click", function ()
+        {
+            var row = body.querySelector("tr").cloneNode(true);
+            row.querySelectorAll("input").forEach(function (el) { el.value = ""; });
+            row.querySelector("select").selectedIndex = 0;
+            body.appendChild(row);
+            renumber();
+        });
+        body.addEventListener("click", function (e)
+        {
+            if (e.target.closest("[data-remove-row]") && body.querySelectorAll("tr").length > 1)
+            {
+                e.target.closest("tr").remove();
+                renumber();
+            }
+        });
+    </script>
+}

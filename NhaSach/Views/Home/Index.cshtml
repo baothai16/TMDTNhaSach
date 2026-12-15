@@ -1,0 +1,159 @@
+@model HomeVm
+@{
+    ViewData["Title"] = "Trang chủ";
+    var now = DateTime.Now;
+    var promo = Model.Promotions.FirstOrDefault(p => p.Active(now)) ?? Model.Promotions.FirstOrDefault();
+
+    // Các slide của banner lớn. Ảnh nằm trong wwwroot/images/banner – thay bằng ảnh thật cùng tên file.
+    var slides = new List<(string Img, string Tag, string Title, string Text, string Url, string Cta)>
+    {
+        ("/images/banner/banner-sach-moi.jpg", "Sách mới về",
+            "Kệ sách tháng " + now.Month + " vừa lên",
+            Model.NewBooks.Count > 0 ? string.Join(" · ", Model.NewBooks.Select(b => b.TenSP)) : "Văn học, kỹ năng sống, thiếu nhi",
+            "/SanPham?dm=DM01", "Xem sách mới"),
+    };
+    if (promo != null)
+    {
+        var upcoming = promo.NgayBatDau > now;
+        slides.Add(("/images/banner/banner-khuyen-mai.jpg", upcoming ? "Sắp diễn ra" : "Khuyến mãi",
+            $"{promo.TenCT}",
+            $"Nhập mã {promo.MaCode} giảm {promo.PhanTramGiam:0.#}%"
+                + (promo.GiamToiDa.HasValue ? $", tối đa {promo.GiamToiDa.Value.Vnd()}" : "")
+                + (upcoming ? $" – áp dụng từ {promo.NgayBatDau.D()}" : $" – đến hết {promo.NgayKetThuc.D()}"),
+            "/SanPham", "Mua sắm ngay"));
+    }
+    slides.Add(("/images/banner/banner-ebook.jpg", "E-book",
+        "Đọc thử miễn phí, nhận sách ngay",
+        "Thanh toán xong là e-book nằm trong Thư viện của bạn, đọc trên mọi thiết bị.",
+        "/SanPham?loai=EBook", "Khám phá e-book"));
+}
+
+@* ===================== BANNER ===================== *@
+<section class="hero" aria-label="Chương trình nổi bật">
+    <div id="heroCarousel" class="carousel slide hero__main" data-bs-ride="carousel" data-bs-interval="6000">
+        <div class="carousel-indicators">
+            @for (var i = 0; i < slides.Count; i++)
+            {
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="@i" class="@(i == 0 ? "active" : null)"
+                        aria-current="@(i == 0 ? "true" : null)" aria-label="Slide @(i + 1): @slides[i].Tag"></button>
+            }
+        </div>
+        <div class="carousel-inner">
+            @for (var i = 0; i < slides.Count; i++)
+            {
+                var s = slides[i];
+                <div class="carousel-item @(i == 0 ? "active" : null)">
+                    <img class="hero__img" src="@s.Img" alt="" />
+                    <div class="hero__text">
+                        <span class="hero__tag">@s.Tag</span>
+                        <h2>@s.Title</h2>
+                        <p>@s.Text</p>
+                        <a class="btn btn-light" href="@s.Url">@s.Cta <icon name="chevron-right" /></a>
+                    </div>
+                </div>
+            }
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+            <icon name="chevron-left" size="22" label="Slide trước" />
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+            <icon name="chevron-right" size="22" label="Slide sau" />
+        </button>
+    </div>
+
+    <div class="hero__side">
+        <a class="hero-card" href="/SanPham?dm=DM05">
+            <img class="hero__img" src="/images/banner/side-truyen-tranh.jpg" alt="" />
+            <span class="hero-card__text"><strong>Truyện tranh</strong><span>Manga & truyện Việt Nam</span></span>
+        </a>
+        <a class="hero-card" href="/SanPham?loai=VatPham">
+            <img class="hero__img" src="/images/banner/side-vat-pham.jpg" alt="" />
+            <span class="hero-card__text"><strong>Vật phẩm</strong><span>Bookmark, sổ tay, sticker</span></span>
+        </a>
+    </div>
+</section>
+
+@* ===================== CAM KẾT DỊCH VỤ ===================== *@
+<section class="services" aria-label="Cam kết dịch vụ">
+    <div class="service"><icon name="truck" size="22" /><div><strong>Giao hàng tận nơi</strong><span>Toàn quốc, theo dõi trong mục Đơn hàng</span></div></div>
+    <div class="service"><icon name="badge-percent" size="22" /><div><strong>Miễn phí giao hàng</strong><span>Cho đơn từ @NhaSach.Services.OrderService.FreeShipFrom.Vnd()</span></div></div>
+    <div class="service"><icon name="rotate-ccw" size="22" /><div><strong>Đổi / trả dễ dàng</strong><span>Hoàn tiền vào ví khi trả hàng</span></div></div>
+    <div class="service"><icon name="tablet-smartphone" size="22" /><div><strong>E-book nhận ngay</strong><span>Đọc online ngay sau thanh toán</span></div></div>
+</section>
+
+@* ===================== MÃ GIẢM GIÁ ===================== *@
+@if (Model.Promotions.Count > 0)
+{
+    <section class="mb-5" aria-labelledby="h-voucher">
+        <div class="section-head">
+            <h2 id="h-voucher">Mã giảm giá</h2>
+            <span class="small text-muted">Nhập mã ở bước đặt hàng</span>
+        </div>
+        <div class="vouchers">
+            @foreach (var p in Model.Promotions)
+            {
+                var upcoming = p.NgayBatDau > now;
+                <div class="voucher @(upcoming ? "is-upcoming" : null)">
+                    <div class="voucher__value">
+                        <strong>@p.PhanTramGiam.ToString("0.#")%</strong>
+                        <span>giảm</span>
+                    </div>
+                    <div class="voucher__body">
+                        <div class="voucher__name">@p.TenCT</div>
+                        <div class="voucher__cond">
+                            @(p.GiamToiDa.HasValue ? "Tối đa " + p.GiamToiDa.Value.Vnd() + " · " : "")
+                            @(upcoming ? "Bắt đầu " + p.NgayBatDau.D() : "HSD " + p.NgayKetThuc.D()) · còn @p.SoLuongCon lượt
+                        </div>
+                        <div class="voucher__code">
+                            <code>@p.MaCode</code>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-copy="@p.MaCode">
+                                <icon name="copy" /> <span>Sao chép</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@* ===================== SẢN PHẨM ===================== *@
+@foreach (var s in Model.Sections.Where(s => s.Items.Count > 0))
+{
+    var hid = "h-" + s.Url.GetHashCode().ToString("x");
+    <section class="mb-5" aria-labelledby="@hid">
+        <div class="section-head">
+            <h2 id="@hid">@s.Title</h2>
+            <a href="@s.Url">Xem tất cả <icon name="chevron-right" /></a>
+        </div>
+        <div class="product-grid">
+            @foreach (var p in s.Items)
+            {
+                <partial name="_ProductCard" model="p" />
+            }
+        </div>
+    </section>
+}
+@if (Model.Sections.All(s => s.Items.Count == 0))
+{
+    <partial name="_Empty" model='new EmptyVm("book-open", "Cửa hàng chưa có sản phẩm đang bán.")' />
+}
+
+@section Scripts
+{
+    <script>
+        // Sao chép mã giảm giá vào clipboard
+        document.querySelectorAll("[data-copy]").forEach(function (btn)
+        {
+            btn.addEventListener("click", function ()
+            {
+                var label = btn.querySelector("span");
+                navigator.clipboard.writeText(btn.dataset.copy).then(function ()
+                {
+                    label.textContent = "Đã chép";
+                    setTimeout(function () { label.textContent = "Sao chép"; }, 1500);
+                });
+            });
+        });
+    </script>
+}

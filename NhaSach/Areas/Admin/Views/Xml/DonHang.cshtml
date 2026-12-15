@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Đơn hàng → XML";
+    ViewData["Intro"] = "Dựng tài liệu <code>DonHang.xml</code> từ CSDL bằng LINQ to XML (XElement, XAttribute) và kiểm tra theo <code>DonHang.xsd</code>.";
+    var errors = (List<string>)ViewData["Errors"]!;
+}
+<div class="toolbar">
+    <span class="result-count">@ViewData["Count"] đơn hàng</span>
+    <span class="spacer"></span>
+    <a class="btn btn-sm btn-primary" href="/Admin/Xml/DonHangTaiVe"><icon name="download" /> Tải DonHang.xml</a>
+</div>
+@if (errors.Count == 0)
+{
+    <div class="alert alert-success"><icon name="circle-check" /><div>Tài liệu hợp lệ theo <strong>DonHang.xsd</strong>.</div></div>
+}
+else
+{
+    <partial name="_Errors" model="errors" />
+}
+<section class="panel">
+    <div class="panel__body"><pre class="xml-view" style="max-height:70vh">@NhaSach.Services.XmlService.Highlight((string)ViewData["Xml"]!)</pre></div>
+</section>

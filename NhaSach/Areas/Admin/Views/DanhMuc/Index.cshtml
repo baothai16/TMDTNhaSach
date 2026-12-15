@@ -1,0 +1,47 @@
+@model List<Category>
+@{
+    ViewData["Title"] = "Danh mục";
+    ViewData["Intro"] = "Danh mục 2 cấp: danh mục cấp 1 (Sách, Truyện tranh, Vật phẩm, E-book) và các danh mục con.";
+    var roots = Model.Where(c => c.MaDMCha == null).ToList();
+}
+<div class="toolbar">
+    <span class="result-count">@Model.Count danh mục</span>
+    <span class="spacer"></span>
+    <a class="btn btn-sm btn-primary" href="/Admin/DanhMuc/Them"><icon name="plus" /> Thêm danh mục</a>
+</div>
+<div class="table-wrap panel">
+    <table class="data-table">
+        <thead><tr><th>Mã</th><th>Tên danh mục</th><th>Mô tả</th><th class="num">Sản phẩm</th><th>Trạng thái</th><th class="actions"></th></tr></thead>
+        <tbody>
+            @foreach (var r in roots)
+            {
+                foreach (var c in Model.Where(x => x.MaDM == r.MaDM || x.MaDMCha == r.MaDM))
+                {
+                    <tr>
+                        <td class="code">@c.MaDM</td>
+                        <td>
+                            @if (c.MaDMCha != null)
+                            {
+                                <span class="text-muted ms-3">└</span> @c.TenDM
+                            }
+                            else
+                            {
+                                <strong>@c.TenDM</strong>
+                            }
+                        </td>
+                        <td class="truncate" style="max-width:280px">@c.MoTa</td>
+                        <td class="num">@c.SoSP</td>
+                        <td><partial name="_Status" model='(c.TrangThai, c.TrangThai == "HienThi" ? "Hiển thị" : "Ẩn")' /></td>
+                        <td class="actions">
+                            <a class="btn-icon" href="/Admin/DanhMuc/Sua/@c.MaDM"><icon name="pencil" label="Sửa @c.TenDM" /></a>
+                            <form method="post" action="/Admin/DanhMuc/Xoa/@c.MaDM" class="d-inline" data-confirm="Xóa danh mục @c.TenDM?">
+                                @Html.AntiForgeryToken()
+                                <button class="btn-icon danger"><icon name="trash-2" label="Xóa @c.TenDM" /></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,23 @@
+@model List<string>
+@* Danh sách lỗi kiểm tra dữ liệu của form *@
+@if (Model.Count > 0)
+{
+    <div class="alert alert-danger" role="alert">
+        <icon name="triangle-alert" />
+        <div>
+            @if (Model.Count == 1)
+            {
+                @Model[0]
+            }
+            else
+            {
+                <ul class="mb-0 ps-3">
+                    @foreach (var e in Model)
+                    {
+                        <li>@e</li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+}

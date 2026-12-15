@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+<div class="login-page">
+    <div class="login-box panel">
+        <div class="panel__head"><h2>Đăng nhập</h2></div>
+        <div class="panel__body">
+            <div asp-validation-summary="All" class="text-danger small mb-2"></div>
+            <form method="post" action="/TaiKhoan/DangNhap">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@ViewData["ReturnUrl"]" />
+                <div class="mb-3">
+                    <label class="form-label" for="u">Tên đăng nhập</label>
+                    <input id="u" name="tenDangNhap" class="form-control" value="@ViewData["User"]" required autocomplete="username" autofocus />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="p">Mật khẩu</label>
+                    <input id="p" name="matKhau" type="password" class="form-control" required autocomplete="current-password" />
+                </div>
+                <button class="btn btn-primary w-100 justify-content-center">Đăng nhập</button>
+            </form>
+            <div class="d-flex justify-content-between mt-3 small">
+                <a href="/TaiKhoan/DangKy">Tạo tài khoản</a>
+                <a href="/TaiKhoan/QuenMatKhau">Quên mật khẩu?</a>
+            </div>
+            <details class="mt-3 small text-muted">
+                <summary>Tài khoản dùng thử</summary>
+                <p class="mb-0 mt-1">admin (quản trị) · nhanvien1, nhanvien2 (nhân viên) · khach1, khach2, khach3 (khách hàng). Mật khẩu: 123456</p>
+            </details>
+        </div>
+    </div>
+</div>

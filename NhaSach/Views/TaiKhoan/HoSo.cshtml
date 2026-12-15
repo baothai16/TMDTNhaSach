@@ -1,0 +1,59 @@
+@model Profile
+@{
+    ViewData["Title"] = "Hồ sơ";
+    var errors = ViewData["Errors"] as List<string> ?? new();
+}
+<div class="account-grid">
+    <partial name="_AccountNav" />
+    <div style="max-width:640px">
+        <h1 class="h4 mb-3">Hồ sơ</h1>
+        <partial name="_Errors" model="errors" />
+        <div class="panel mb-4">
+            <div class="panel__body">
+                <dl class="props mb-0">
+                    <dt>Tên đăng nhập</dt><dd>@Model.TenDangNhap</dd>
+                    <dt>Mã khách hàng</dt><dd>@Model.MaKH</dd>
+                    <dt>Số dư ví</dt><dd>@Model.SoDuVi.Vnd() <span class="small text-muted">(tiền hoàn từ đơn hủy, trả hàng)</span></dd>
+                </dl>
+            </div>
+        </div>
+        <form method="post" action="/TaiKhoan/HoSo" class="panel">
+            @Html.AntiForgeryToken()
+            <div class="panel__body row g-3">
+                <div class="col-12">
+                    <label class="form-label" for="HoTen">Họ tên <span class="req">*</span></label>
+                    <input id="HoTen" name="HoTen" class="form-control" value="@Model.HoTen" required maxlength="100" />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="GioiTinh">Giới tính</label>
+                    <select id="GioiTinh" name="GioiTinh" class="form-select">
+                        <option value="">Không chọn</option>
+                        @foreach (var g in new[] { "Nam", "Nữ", "Khác" })
+                        {
+                            <option selected="@(Model.GioiTinh == g)">@g</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="NgaySinh">Ngày sinh</label>
+                    <input id="NgaySinh" name="NgaySinh" type="date" class="form-control" value="@Model.NgaySinh?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="Email">Email <span class="req">*</span></label>
+                    <input id="Email" name="Email" type="email" class="form-control" value="@Model.Email" required />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="SDT">Số điện thoại <span class="req">*</span></label>
+                    <input id="SDT" name="SDT" class="form-control" value="@Model.SDT" required pattern="0[0-9]{9}" />
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="DiaChi">Địa chỉ giao hàng mặc định</label>
+                    <input id="DiaChi" name="DiaChi" class="form-control" value="@Model.DiaChi" maxlength="255" />
+                </div>
+            </div>
+            <div class="panel__foot">
+                <button class="btn btn-primary"><icon name="save" /> Lưu hồ sơ</button>
+            </div>
+        </form>
+    </div>
+</div>

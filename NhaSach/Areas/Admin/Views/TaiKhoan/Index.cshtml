@@ -1,0 +1,56 @@
+@model List<Account>
+@{
+    ViewData["Title"] = "Tài khoản";
+    var me = User.NdId();
+}
+<form class="toolbar" method="get">
+    <div class="search-field">
+        <icon name="search" />
+        <label class="visually-hidden" for="q">Tìm</label>
+        <input id="q" name="q" class="form-control" value="@ViewData["Q"]" placeholder="Tên đăng nhập, email, họ tên" />
+    </div>
+    <label class="visually-hidden" for="vt">Vai trò</label>
+    <select id="vt" name="vaiTro" class="form-select form-select-sm" style="width:auto">
+        <option value="">Mọi vai trò</option>
+        @foreach (var r in new[] { Roles.Customer, Roles.Staff, Roles.Admin })
+        {
+            <option value="@r" selected="@((ViewData["VaiTro"] as string) == r)">@Roles.Label(r)</option>
+        }
+    </select>
+    <button class="btn btn-sm btn-outline-secondary">Lọc</button>
+    <span class="spacer"></span>
+    <a class="btn btn-sm btn-primary" href="/Admin/TaiKhoan/ThemNhanVien"><icon name="user-plus" /> Tạo tài khoản nhân viên</a>
+</form>
+<div class="table-wrap panel">
+    <table class="data-table">
+        <thead><tr><th>Mã</th><th>Tên đăng nhập</th><th>Họ tên</th><th>Liên hệ</th><th>Vai trò</th><th>Ngày tạo</th><th>Trạng thái</th><th class="actions"></th></tr></thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                <tr>
+                    <td class="code">@a.MaND</td>
+                    <td>@a.TenDangNhap</td>
+                    <td><div class="cell-main">@a.HoTen</div><div class="cell-sub">@(a.MaKH ?? a.MaNV) @(a.ChucVu != null ? "· " + a.ChucVu : "")</div></td>
+                    <td><div>@a.Email</div><div class="cell-sub">@a.SDT</div></td>
+                    <td>@Roles.Label(a.VaiTro)</td>
+                    <td>@a.NgayTao.D()</td>
+                    <td><partial name="_Status" model='(a.TrangThai, a.TrangThai == "HoatDong" ? "Hoạt động" : "Bị khóa")' /></td>
+                    <td class="actions">
+                        @if (a.MaND != me)
+                        {
+                            <form method="post" action="/Admin/TaiKhoan/Khoa/@a.MaND" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="khoa" value="@((a.TrangThai == "HoatDong").ToString().ToLower())" />
+                                <button class="btn btn-sm btn-outline-secondary">@(a.TrangThai == "HoatDong" ? "Khóa" : "Mở khóa")</button>
+                            </form>
+                            <form method="post" action="/Admin/TaiKhoan/DatLaiMatKhau/@a.MaND" class="d-inline" data-confirm="Đặt lại mật khẩu của @a.TenDangNhap thành 123456?">
+                                @Html.AntiForgeryToken()
+                                <button class="btn-icon" title="Đặt lại mật khẩu"><icon name="key" label="Đặt lại mật khẩu @a.TenDangNhap" /></button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

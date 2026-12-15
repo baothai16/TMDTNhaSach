@@ -1,0 +1,70 @@
+@model NhaSach.Services.Dashboard
+@{
+    ViewData["Title"] = "Bảng điều khiển";
+}
+<section class="kpis" aria-label="Chỉ số chính">
+    <a class="kpi" href="/Admin/DonHang?trangThai=ChoXacNhan">
+        <div class="kpi__label">Đơn chờ xác nhận</div>
+        <div class="kpi__value">@Model.ChoXacNhan</div>
+        <div class="kpi__note">@Model.DangGiao đơn đang giao</div>
+    </a>
+    <div class="kpi">
+        <div class="kpi__label">Doanh thu tháng @DateTime.Today.ToString("MM/yyyy")</div>
+        <div class="kpi__value">@Model.DoanhThuThang.Vnd()</div>
+        <div class="kpi__note">@Model.DonThang đơn hoàn thành</div>
+    </div>
+    <a class="kpi" href="/Admin/TonKho?sapHet=true">
+        <div class="kpi__label">Sắp hết hàng (&lt; 10)</div>
+        <div class="kpi__value @(Model.SapHet > 0 ? "stock-low" : "")">@Model.SapHet</div>
+        <div class="kpi__note">Sản phẩm vật lý đang bán</div>
+    </a>
+    <a class="kpi" href="/Admin/HoTro">
+        <div class="kpi__label">Cần xử lý</div>
+        <div class="kpi__value">@(Model.DoiTraCho + Model.ChatCho)</div>
+        <div class="kpi__note">@Model.DoiTraCho đổi/trả · @Model.ChatCho câu hỏi chờ</div>
+    </a>
+</section>
+
+<div class="row g-4">
+    <div class="col-xl-8">
+        <section class="panel">
+            <div class="panel__head">
+                <h2>Đơn hàng gần đây</h2>
+                <div class="actions"><a class="small" href="/Admin/DonHang">Tất cả đơn hàng</a></div>
+            </div>
+            @if (Model.Recent.Count == 0)
+            {
+                <partial name="_Empty" model='new EmptyVm("receipt", "Chưa có đơn hàng.")' />
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Khách hàng</th><th class="num">Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th></tr></thead>
+                        <tbody>
+                            @foreach (var o in Model.Recent)
+                            {
+                                <tr>
+                                    <td><a class="code" href="/Admin/DonHang/ChiTiet/@o.MaDH">@o.MaDH</a></td>
+                                    <td>@o.NgayDat.Dt()</td>
+                                    <td>@o.HoTenKH</td>
+                                    <td class="num">@o.TongTien.Vnd()</td>
+                                    <td>@Labels.Pay(o.Payment?.TrangThai ?? "")</td>
+                                    <td><partial name="_Status" model="(o.TrangThai, Labels.Order(o.TrangThai))" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+    </div>
+    <div class="col-xl-4">
+        <section class="panel">
+            <div class="panel__head"><h2>Doanh thu 6 tháng</h2></div>
+            <div class="panel__body">
+                <partial name="_MonthBars" model="Model.Months" />
+            </div>
+        </section>
+    </div>
+</div>

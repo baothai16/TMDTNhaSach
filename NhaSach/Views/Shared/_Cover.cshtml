@@ -1,0 +1,13 @@
+@model CoverVm
+<div class="cover @Model.Size pal-@Text.Palette(Model.Group)">
+    @if (!string.IsNullOrEmpty(Model.Image))
+    {
+        <img src="@Model.Image" alt="Ảnh @Model.Title" loading="lazy" />
+    }
+    else
+    {
+        <span class="cover__group">@Model.Group</span>
+        <icon name="@Model.Icon" size="28" class="cover__icon" />
+        <span class="cover__title">@Model.Title</span>
+    }
+</div>

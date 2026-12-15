@@ -1,0 +1,101 @@
+@model Order
+@{
+    ViewData["Title"] = "Đơn " + Model.MaDH;
+    var pay = Model.Payment;
+    var walletUnpaid = pay?.PhuongThuc == "ViDienTu" && pay.TrangThai != "ThanhCong";
+}
+<p><a href="/Admin/DonHang"><icon name="arrow-left" /> Danh sách đơn</a></p>
+<div class="row g-4">
+    <div class="col-xl-7 d-flex flex-column gap-4">
+        <section class="panel">
+            <div class="panel__head">
+                <h2>Thông tin đơn</h2>
+                <div class="actions"><partial name="_Status" model="(Model.TrangThai, Labels.Order(Model.TrangThai))" /></div>
+            </div>
+            <div class="panel__body">
+                <dl class="props mb-0">
+                    <dt>Khách hàng</dt><dd>@Model.HoTenKH (@Model.MaKH) · @Model.SDT</dd>
+                    <dt>Ngày đặt</dt><dd>@Model.NgayDat.Dt()</dd>
+                    <dt>Giao đến</dt><dd>@(Model.DiaChiGiao ?? "Không giao hàng (đơn e-book)")</dd>
+                    <dt>Thanh toán</dt>
+                    <dd>@Labels.Method(pay?.PhuongThuc ?? "") – <partial name="_Status" model='(pay?.TrangThai ?? "", Labels.Pay(pay?.TrangThai ?? ""))' /> @pay?.MaGiaoDich</dd>
+                    <dt>Voucher</dt><dd>@(Model.MaCode ?? "Không")</dd>
+                    <dt>NV xử lý</dt><dd>@(Model.TenNV ?? "Chưa có")</dd>
+                </dl>
+            </div>
+            <div class="panel__foot d-flex flex-wrap gap-2">
+                @if (Model.TrangThai == "ChoXacNhan" && Model.HasPhysical)
+                {
+                    <form method="post" action="/Admin/DonHang/TrangThai/@Model.MaDH">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="moi" value="DangGiao" />
+                        <button class="btn btn-sm btn-primary" disabled="@walletUnpaid" title="@(walletUnpaid ? "Đơn ví điện tử chưa thanh toán" : null)">
+                            <icon name="truck" /> Xác nhận &amp; giao hàng
+                        </button>
+                    </form>
+                }
+                @if (Model.TrangThai == "DangGiao")
+                {
+                    <form method="post" action="/Admin/DonHang/TrangThai/@Model.MaDH" data-confirm="Xác nhận khách đã nhận hàng@(pay?.PhuongThuc == "TienMat" ? " và đã thu tiền" : "")?">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="moi" value="HoanThanh" />
+                        <button class="btn btn-sm btn-primary"><icon name="circle-check" /> Hoàn thành</button>
+                    </form>
+                }
+                @if (Model.TrangThai is "ChoXacNhan" or "DangGiao")
+                {
+                    <form method="post" action="/Admin/DonHang/TrangThai/@Model.MaDH" data-confirm="Hủy đơn @Model.MaDH? Hàng được hoàn kho, tiền đã thanh toán hoàn vào ví khách.">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="moi" value="DaHuy" />
+                        <button class="btn btn-sm btn-outline-danger"><icon name="x" /> Hủy đơn</button>
+                    </form>
+                }
+                @if (Model.TrangThai is "HoanThanh" or "DaHuy")
+                {
+                    <span class="small text-muted">Đơn đã kết thúc, không đổi trạng thái được.</span>
+                }
+                @if (Model.TrangThai == "ChoXacNhan" && !Model.HasPhysical)
+                {
+                    <span class="small text-muted">Đơn chỉ có e-book: tự hoàn thành khi khách thanh toán.</span>
+                }
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel__head"><h2>Sản phẩm</h2></div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Mã</th><th>Sản phẩm</th><th>Loại</th><th class="num">SL</th><th class="num">Đơn giá</th><th class="num">Thành tiền</th></tr></thead>
+                    <tbody>
+                        @foreach (var l in Model.Lines)
+                        {
+                            <tr>
+                                <td class="code">@l.MaSP</td>
+                                <td>@l.TenSP</td>
+                                <td>@Labels.Loai(l.LoaiSP)</td>
+                                <td class="num">@l.SoLuong</td>
+                                <td class="num">@l.DonGia.Vnd()</td>
+                                <td class="num">@l.ThanhTien.Vnd()</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="5">Tạm tính</td><td class="num">@Model.TamTinh.Vnd()</td></tr>
+                        <tr><td colspan="5">Giảm giá</td><td class="num">-@Model.GiamGia.Vnd()</td></tr>
+                        <tr><td colspan="5">Phí giao hàng</td><td class="num">@Model.PhiVanChuyen.Vnd()</td></tr>
+                        <tr><td colspan="5"><strong>Tổng cộng</strong></td><td class="num"><strong>@Model.TongTien.Vnd()</strong></td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+    </div>
+    <div class="col-xl-5">
+        <section class="panel">
+            <div class="panel__head">
+                <h2>Hóa đơn (XML → XSLT)</h2>
+                <div class="actions"><button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><icon name="printer" /> In</button></div>
+            </div>
+            <div class="panel__body">@Html.Raw(ViewData["Invoice"])</div>
+        </section>
+    </div>
+</div>

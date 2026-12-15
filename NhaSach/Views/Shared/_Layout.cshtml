@@ -1,0 +1,113 @@
+@inject NhaSach.Services.CartService Cart
+@{
+    var path = Context.Request.Path.Value ?? "/";
+    var query = Context.Request.Query;
+    string? Cur(bool on) => on ? "page" : null;
+    var onCatalog = path.StartsWith("/SanPham", StringComparison.OrdinalIgnoreCase) && !path.Contains("/ChiTiet", StringComparison.OrdinalIgnoreCase);
+    var cartCount = Cart.Count();
+    var isCustomer = User.IsCustomer();
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <partial name="_Head" />
+    <title>@ViewData["Title"] – Nhà sách Trang Mới</title>
+</head>
+<body class="shop">
+    <a class="visually-hidden-focusable" href="#main">Bỏ qua tới nội dung</a>
+    <header class="shop-header">
+        <div class="container shop-header__inner">
+            <a class="brand" href="/"><icon name="library" size="20" /> Trang Mới</a>
+
+            <nav class="shop-nav" aria-label="Danh mục">
+                <a href="/SanPham?dm=DM01" aria-current="@Cur(onCatalog && query["dm"] == "DM01")">Sách</a>
+                <a href="/SanPham?dm=DM05" aria-current="@Cur(onCatalog && query["dm"] == "DM05")">Truyện tranh</a>
+                <a href="/SanPham?loai=EBook" aria-current="@Cur(onCatalog && query["loai"] == "EBook")">E-book</a>
+                <a href="/SanPham?loai=VatPham" aria-current="@Cur(onCatalog && query["loai"] == "VatPham")">Vật phẩm</a>
+            </nav>
+
+            @* Tìm kiếm trực tiếp bằng AJAX: gõ đến đâu gợi ý đến đó *@
+            <form class="search-box" action="/SanPham" method="get" role="search" autocomplete="off">
+                <icon name="search" />
+                <label for="q" class="visually-hidden">Tìm sản phẩm</label>
+                <input id="q" class="form-control" type="search" name="q" value="@query["q"]"
+                       placeholder="Tìm sách, tác giả, vật phẩm"
+                       aria-controls="livesearch" aria-expanded="false"
+                       onkeyup="if (event.key !== 'ArrowDown' && event.key !== 'Escape') showResult(this.value, 'livesearch')" />
+                <div id="livesearch" class="livesearch-box"></div>
+            </form>
+
+            <div class="header-actions">
+                <a class="cart-link" href="/HoTro" title="Hỗ trợ"><icon name="message-circle" size="18" /><span class="label">Hỗ trợ</span></a>
+                @if (isCustomer)
+                {
+                    <a class="cart-link" href="/YeuThich" title="Yêu thích"><icon name="heart" size="18" /><span class="label">Yêu thích</span></a>
+                }
+                <a class="cart-link" href="/GioHang">
+                    <icon name="shopping-bag" size="18" />
+                    <span class="label">Giỏ hàng</span>
+                    @if (cartCount > 0)
+                    {
+                        <span class="cart-count" aria-label="@cartCount sản phẩm">@cartCount</span>
+                    }
+                </a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                            <icon name="circle-user" /><span class="label">@User.Name()</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            @if (isCustomer)
+                            {
+                                <li><a class="dropdown-item" href="/DonHang">Đơn hàng của tôi</a></li>
+                                <li><a class="dropdown-item" href="/ThuVien">Thư viện e-book</a></li>
+                                <li><a class="dropdown-item" href="/TaiKhoan/HoSo">Hồ sơ</a></li>
+                            }
+                            @if (User.IsStaff())
+                            {
+                                <li><a class="dropdown-item" href="/Admin">Trang quản lý</a></li>
+                            }
+                            <li><a class="dropdown-item" href="/TaiKhoan/DoiMatKhau">Đổi mật khẩu</a></li>
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form method="post" action="/TaiKhoan/DangXuat">
+                                    @Html.AntiForgeryToken()
+                                    <button class="dropdown-item">Đăng xuất</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-sm btn-outline-secondary" href="/TaiKhoan/DangNhap"><icon name="user" /><span class="label">Đăng nhập</span></a>
+                }
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="container pb-4">
+        <div class="pt-3">
+            <partial name="_Alerts" />
+        </div>
+        @RenderBody()
+    </main>
+
+    <footer class="shop-footer">
+        <div class="container d-flex flex-wrap justify-content-between gap-3">
+            <div>
+                <strong>Nhà sách Trang Mới</strong> – Sách, truyện tranh, vật phẩm và e-book · Đà Nẵng
+            </div>
+            <div class="d-flex gap-3">
+                <a href="/Rss/SachMoi"><icon name="rss" /> RSS sách mới</a>
+                <span>Đồ án Công nghệ XML · Nhóm 6 · 126CNX03</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

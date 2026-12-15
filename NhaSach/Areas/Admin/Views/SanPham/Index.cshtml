@@ -1,0 +1,90 @@
+@model List<Product>
+@{
+    ViewData["Title"] = "Sản phẩm";
+    var cats = (List<Category>)ViewData["Cats"]!;
+}
+<form class="toolbar" method="get">
+    <div class="search-field">
+        <icon name="search" />
+        <label class="visually-hidden" for="q">Tìm</label>
+        <input id="q" name="q" class="form-control" value="@ViewData["Q"]" placeholder="Tên, tác giả, NXB, thương hiệu, mã" />
+    </div>
+    <label class="visually-hidden" for="loai">Loại</label>
+    <select id="loai" name="loai" class="form-select form-select-sm" style="width:auto">
+        <option value="">Mọi loại</option>
+        @foreach (var l in new[] { "SachIn", "EBook", "VatPham" })
+        {
+            <option value="@l" selected="@((ViewData["Loai"] as string) == l)">@Labels.Loai(l)</option>
+        }
+    </select>
+    <label class="visually-hidden" for="dm">Danh mục</label>
+    <select id="dm" name="dm" class="form-select form-select-sm" style="width:auto">
+        <option value="">Mọi danh mục</option>
+        @foreach (var c in cats)
+        {
+            <option value="@c.MaDM" selected="@((ViewData["Dm"] as string) == c.MaDM)">@(c.MaDMCha != null ? "— " : "")@c.TenDM</option>
+        }
+    </select>
+    <label class="visually-hidden" for="tt">Trạng thái</label>
+    <select id="tt" name="trangThai" class="form-select form-select-sm" style="width:auto">
+        <option value="">Mọi trạng thái</option>
+        <option value="DangBan" selected="@((ViewData["TrangThai"] as string) == "DangBan")">Đang bán</option>
+        <option value="NgungBan" selected="@((ViewData["TrangThai"] as string) == "NgungBan")">Ngừng bán</option>
+    </select>
+    <button class="btn btn-sm btn-outline-secondary"><icon name="funnel" /> Lọc</button>
+    <span class="spacer"></span>
+    <div class="dropdown">
+        <button class="btn btn-sm btn-primary dropdown-toggle" data-bs-toggle="dropdown" type="button"><icon name="plus" /> Thêm sản phẩm</button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="/Admin/SanPham/Them?loai=SachIn">Sách in / truyện tranh</a></li>
+            <li><a class="dropdown-item" href="/Admin/SanPham/Them?loai=EBook">E-book</a></li>
+            <li><a class="dropdown-item" href="/Admin/SanPham/Them?loai=VatPham">Vật phẩm</a></li>
+        </ul>
+    </div>
+</form>
+@if (Model.Count == 0)
+{
+    <partial name="_Empty" model='new EmptyVm("search-x", "Không có sản phẩm phù hợp.")' />
+}
+else
+{
+    <div class="table-wrap panel">
+        <table class="data-table">
+            <thead><tr><th>Mã</th><th>Sản phẩm</th><th>Loại</th><th>Danh mục</th><th class="num">Giá bán</th><th class="num">Tồn</th><th>Trạng thái</th><th class="actions"></th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="code">@p.MaSP</td>
+                        <td>
+                            <div class="d-flex gap-2 align-items-center">
+                                <partial name="_Cover" model='CoverVm.Of(p, "sm")' />
+                                <div>
+                                    <a class="cell-main" href="/SanPham/ChiTiet/@p.MaSP" target="_blank">@p.TenSP</a>
+                                    <div class="cell-sub">@p.Sub</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@Labels.Loai(p.LoaiSP)</td>
+                        <td>@p.TenDM</td>
+                        <td class="num">@p.GiaBan.Vnd()</td>
+                        <td class="num @(p.IsEBook ? "" : p.SoLuongTon == 0 ? "stock-out" : p.SoLuongTon < 10 ? "stock-low" : "")">@(p.IsEBook ? "–" : p.SoLuongTon)</td>
+                        <td><partial name="_Status" model='(p.TrangThai, p.OnSale ? "Đang bán" : "Ngừng bán")' /></td>
+                        <td class="actions">
+                            <a class="btn-icon" href="/Admin/SanPham/Sua/@p.MaSP"><icon name="pencil" label="Sửa @p.TenSP" /></a>
+                            <form method="post" action="/Admin/SanPham/TrangThai/@p.MaSP" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="tt" value="@(p.OnSale ? "NgungBan" : "DangBan")" />
+                                <button class="btn-icon" title="@(p.OnSale ? "Ngừng bán" : "Bán lại")"><icon name="@(p.OnSale ? "lock" : "lock-open")" label="@(p.OnSale ? "Ngừng bán" : "Bán lại") @p.TenSP" /></button>
+                            </form>
+                            <form method="post" action="/Admin/SanPham/Xoa/@p.MaSP" class="d-inline" data-confirm="Xóa sản phẩm @p.TenSP?">
+                                @Html.AntiForgeryToken()
+                                <button class="btn-icon danger"><icon name="trash-2" label="Xóa @p.TenSP" /></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

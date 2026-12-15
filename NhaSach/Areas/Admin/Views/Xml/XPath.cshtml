@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Truy vấn XPath";
+    ViewData["Intro"] = "Chạy biểu thức XPath 1.0 trên file <code>NhaSach.xml</code> đã xuất.";
+    var expr = ViewData["Expr"] as string;
+    var items = ViewData["Items"] as List<string>;
+    var err = ViewData["Err"] as string;
+}
+<form method="get" class="panel mb-4">
+    <div class="panel__body">
+        <label class="form-label" for="bt">Biểu thức XPath</label>
+        <div class="d-flex gap-2">
+            <input id="bt" name="bieuThuc" class="form-control" style="font-family:var(--font-mono)" value="@expr" required />
+            <button class="btn btn-primary"><icon name="search" /> Chạy</button>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            @foreach (var (e, d) in NhaSach.Areas.Admin.Controllers.XmlController.XPathSamples)
+            {
+                <a class="filter-chip" href="?bieuThuc=@Uri.EscapeDataString(e)" title="@e">@d</a>
+            }
+        </div>
+    </div>
+</form>
+@if (err != null)
+{
+    <div class="alert alert-danger"><icon name="triangle-alert" /><div>@err</div></div>
+}
+else if (items != null)
+{
+    <section class="panel">
+        <div class="panel__head"><h2>Kết quả (@items.Count)</h2><div class="actions"><code>@expr</code></div></div>
+        @if (items.Count == 0)
+        {
+            <partial name="_Empty" model='new EmptyVm("search-x", "Biểu thức không chọn được nút nào.")' />
+        }
+        else
+        {
+            <ol class="mb-0 py-3">
+                @foreach (var i in items)
+                {
+                    <li><code style="white-space:pre-wrap">@i</code></li>
+                }
+            </ol>
+        }
+    </section>
+}

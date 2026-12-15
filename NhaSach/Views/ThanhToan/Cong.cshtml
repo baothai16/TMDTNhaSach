@@ -1,0 +1,22 @@
+@model Payment
+@{
+    ViewData["Title"] = "Cổng thanh toán";
+    var o = (Order)ViewData["Order"]!;
+}
+<div class="gateway panel">
+    <div class="panel__head"><h2><icon name="credit-card" /> Cổng thanh toán (mô phỏng)</h2></div>
+    <div class="panel__body">
+        <p class="small text-muted">Trang này mô phỏng cổng thanh toán của bên thứ ba. Khi tích hợp thật, khách được chuyển sang trang của VNPay/MoMo và hệ thống nhận kết quả trả về.</p>
+        <dl class="props">
+            <dt>Đơn hàng</dt><dd>@o.MaDH</dd>
+            <dt>Mã thanh toán</dt><dd>@Model.MaTT</dd>
+            <dt>Khách hàng</dt><dd>@o.HoTenKH</dd>
+            <dt>Số tiền</dt><dd class="price">@Model.SoTien.Vnd()</dd>
+        </dl>
+        <form method="post" action="/ThanhToan/KetQua/@Model.MaTT" class="d-flex gap-2 mt-3">
+            @Html.AntiForgeryToken()
+            <button class="btn btn-primary flex-grow-1 justify-content-center" name="ketQua" value="thanhcong"><icon name="circle-check" /> Xác nhận thanh toán</button>
+            <button class="btn btn-outline-secondary" name="ketQua" value="huy">Hủy giao dịch</button>
+        </form>
+    </div>
+</div>

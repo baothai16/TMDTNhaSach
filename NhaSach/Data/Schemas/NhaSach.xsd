@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Lược đồ cho NhaSach.xml: danh mục và sản phẩm (sách in, e-book, vật phẩm) -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <!-- Kiểu dùng chung -->
+  <xs:simpleType name="MaDMType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="DM\d{2}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="MaSPType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="SP\d{3}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="GiaType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="LoaiSPType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="SachIn"/>
+      <xs:enumeration value="EBook"/>
+      <xs:enumeration value="VatPham"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="TrangThaiSPType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="DangBan"/>
+      <xs:enumeration value="NgungBan"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Thông tin xuất bản: dùng cho sách in, truyện tranh và e-book -->
+  <xs:complexType name="XuatBanType">
+    <xs:sequence>
+      <xs:element name="ISBN" type="xs:string"/>
+      <xs:element name="TacGia" type="xs:string"/>
+      <xs:element name="DichGia" type="xs:string" minOccurs="0"/>
+      <xs:element name="NhaXuatBan" type="xs:string"/>
+      <xs:element name="NamXuatBan" type="xs:gYear"/>
+      <xs:element name="SoTrang" type="xs:positiveInteger"/>
+      <xs:element name="NgonNgu" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="SachType">
+    <xs:complexContent>
+      <xs:extension base="XuatBanType">
+        <xs:sequence>
+          <xs:element name="LoaiBia">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="BiaMem"/>
+                <xs:enumeration value="BiaCung"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:element>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="EBookType">
+    <xs:complexContent>
+      <xs:extension base="XuatBanType">
+        <xs:sequence>
+          <xs:element name="DinhDang">
+            <xs:simpleType>
+              <xs:restriction base="xs:string">
+                <xs:enumeration value="PDF"/>
+                <xs:enumeration value="EPUB"/>
+              </xs:restriction>
+            </xs:simpleType>
+          </xs:element>
+          <xs:element name="DungLuongMB" type="xs:decimal"/>
+          <xs:element name="SoTrangDocThu" type="xs:nonNegativeInteger"/>
+          <xs:element name="SoThietBiToiDa" type="xs:positiveInteger"/>
+          <xs:element name="ChoPhepTai" type="xs:boolean"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+
+  <xs:complexType name="VatPhamType">
+    <xs:sequence>
+      <xs:element name="ThuongHieu" type="xs:string"/>
+      <xs:element name="ChatLieu" type="xs:string"/>
+      <xs:element name="KichThuoc" type="xs:string"/>
+      <xs:element name="XuatXu" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Cấu trúc tài liệu -->
+  <xs:element name="NhaSach">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="DanhSachDanhMuc">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="DanhMuc" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="TenDM" type="xs:string"/>
+                  </xs:sequence>
+                  <xs:attribute name="MaDM" type="MaDMType" use="required"/>
+                  <xs:attribute name="MaDMCha" type="MaDMType"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <xs:element name="DanhSachSanPham">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="SanPham" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="TenSP" type="xs:string"/>
+                    <xs:element name="GiaBan" type="GiaType"/>
+                    <!-- E-book không có tồn kho nên có thể vắng mặt -->
+                    <xs:element name="SoLuongTon" type="xs:nonNegativeInteger" minOccurs="0"/>
+                    <xs:element name="NgayTao" type="xs:date"/>
+                    <!-- Mỗi sản phẩm chỉ có một nhóm thông tin riêng -->
+                    <xs:choice>
+                      <xs:element name="Sach" type="SachType"/>
+                      <xs:element name="EBook" type="EBookType"/>
+                      <xs:element name="VatPham" type="VatPhamType"/>
+                    </xs:choice>
+                  </xs:sequence>
+                  <xs:attribute name="MaSP" type="MaSPType" use="required"/>
+                  <xs:attribute name="MaDM" type="MaDMType" use="required"/>
+                  <xs:attribute name="LoaiSP" type="LoaiSPType" use="required"/>
+                  <xs:attribute name="TrangThai" type="TrangThaiSPType" default="DangBan"/>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+
+    <!-- Khóa chính và khóa ngoại trong tài liệu XML -->
+    <xs:key name="PK_DanhMuc">
+      <xs:selector xpath="DanhSachDanhMuc/DanhMuc"/>
+      <xs:field xpath="@MaDM"/>
+    </xs:key>
+    <xs:keyref name="FK_DanhMuc_Cha" refer="PK_DanhMuc">
+      <xs:selector xpath="DanhSachDanhMuc/DanhMuc"/>
+      <xs:field xpath="@MaDMCha"/>
+    </xs:keyref>
+    <xs:key name="PK_SanPham">
+      <xs:selector xpath="DanhSachSanPham/SanPham"/>
+      <xs:field xpath="@MaSP"/>
+    </xs:key>
+    <xs:keyref name="FK_SanPham_DanhMuc" refer="PK_DanhMuc">
+      <xs:selector xpath="DanhSachSanPham/SanPham"/>
+      <xs:field xpath="@MaDM"/>
+    </xs:keyref>
+  </xs:element>
+</xs:schema>

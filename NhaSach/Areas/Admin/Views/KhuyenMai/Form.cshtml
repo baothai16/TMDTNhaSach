@@ -1,0 +1,45 @@
+@model Promotion
+@{
+    var isNew = string.IsNullOrEmpty(Model.MaKM);
+    ViewData["Title"] = isNew ? "Thêm voucher" : "Sửa voucher " + Model.MaCode;
+}
+<partial name="_Errors" model='ViewData["Errors"] as List<string> ?? new()' />
+<form method="post" action="/Admin/KhuyenMai/Luu" class="panel" style="max-width:640px">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="moi" value="@isNew.ToString().ToLower()" />
+    <input type="hidden" name="MaKM" value="@Model.MaKM" />
+    <div class="panel__body row g-3">
+        <div class="col-sm-5">
+            <label class="form-label" for="MaCode">Mã voucher <span class="req">*</span></label>
+            <input id="MaCode" name="MaCode" class="form-control" value="@Model.MaCode" required maxlength="30" style="text-transform:uppercase" />
+        </div>
+        <div class="col-sm-7">
+            <label class="form-label" for="TenCT">Tên chương trình <span class="req">*</span></label>
+            <input id="TenCT" name="TenCT" class="form-control" value="@Model.TenCT" required maxlength="150" />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label" for="PhanTramGiam">Giảm (%) <span class="req">*</span></label>
+            <input id="PhanTramGiam" name="PhanTramGiam" type="number" min="1" max="100" step="0.5" class="form-control" value="@Model.PhanTramGiam.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" required />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label" for="GiamToiDa">Giảm tối đa (₫)</label>
+            <input id="GiamToiDa" name="GiamToiDa" type="number" min="0" step="1000" class="form-control" value="@Model.GiamToiDa?.ToString("0")" />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label" for="SoLuongCon">Số lượt còn <span class="req">*</span></label>
+            <input id="SoLuongCon" name="SoLuongCon" type="number" min="0" class="form-control" value="@Model.SoLuongCon" required />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="NgayBatDau">Ngày bắt đầu</label>
+            <input id="NgayBatDau" name="NgayBatDau" type="date" class="form-control" value="@Model.NgayBatDau.ToString("yyyy-MM-dd")" required />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="NgayKetThuc">Ngày kết thúc</label>
+            <input id="NgayKetThuc" name="NgayKetThuc" type="date" class="form-control" value="@Model.NgayKetThuc.ToString("yyyy-MM-dd")" required />
+        </div>
+    </div>
+    <div class="panel__foot d-flex gap-2">
+        <button class="btn btn-primary"><icon name="save" /> Lưu</button>
+        <a class="btn btn-outline-secondary" href="/Admin/KhuyenMai">Hủy</a>
+    </div>
+</form>

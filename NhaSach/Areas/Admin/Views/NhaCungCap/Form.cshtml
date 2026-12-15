@@ -1,0 +1,33 @@
+@model Supplier
+@{
+    var isNew = string.IsNullOrEmpty(Model.MaNCC);
+    ViewData["Title"] = isNew ? "Thêm nhà cung cấp" : "Sửa nhà cung cấp " + Model.MaNCC;
+}
+<partial name="_Errors" model='ViewData["Errors"] as List<string> ?? new()' />
+<form method="post" action="/Admin/NhaCungCap/Luu" class="panel" style="max-width:640px">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="moi" value="@isNew.ToString().ToLower()" />
+    <input type="hidden" name="MaNCC" value="@Model.MaNCC" />
+    <div class="panel__body row g-3">
+        <div class="col-12">
+            <label class="form-label" for="TenNCC">Tên nhà cung cấp <span class="req">*</span></label>
+            <input id="TenNCC" name="TenNCC" class="form-control" value="@Model.TenNCC" required maxlength="150" />
+        </div>
+        <div class="col-12">
+            <label class="form-label" for="DiaChi">Địa chỉ</label>
+            <input id="DiaChi" name="DiaChi" class="form-control" value="@Model.DiaChi" maxlength="255" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="SDT">Điện thoại <span class="req">*</span></label>
+            <input id="SDT" name="SDT" class="form-control" value="@Model.SDT" required pattern="0[0-9]{9}" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label" for="Email">Email</label>
+            <input id="Email" name="Email" type="email" class="form-control" value="@Model.Email" maxlength="100" />
+        </div>
+    </div>
+    <div class="panel__foot d-flex gap-2">
+        <button class="btn btn-primary"><icon name="save" /> Lưu</button>
+        <a class="btn btn-outline-secondary" href="/Admin/NhaCungCap">Hủy</a>
+    </div>
+</form>
