@@ -3,5 +3,3 @@ obj/
 .vs/
 *.user
 NhaSach/Data/Export/*.xml
-NhaSach/wwwroot/uploads/*
-!NhaSach/wwwroot/uploads/.gitkeep
